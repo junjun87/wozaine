@@ -1,0 +1,18 @@
+{
+  "_说明": "复制成 family.json 再改（family.json 不进 git）。字段含义见 family.py。",
+  "elder_name": "王秀英",
+  "elder_brief": "成都人，七十多岁，说四川话",
+  "elder_birth": "1950 年代",
+  "child_name": "小明",
+  "child_nickname": "明明",
+  "child_role": "儿子",
+  "elder_city": {"name": "成都", "lat": 30.67, "lon": 104.07},
+  "child_city": {"name": "北京", "lat": 39.90, "lon": 116.40},
+  "book_title": "妈，你慢慢说",
+  "elder_label": "妈妈",
+  "elder_call": "妈",
+  "elder_pronoun": "她",
+  "asr_context": "说话人是成都的老太太，说四川话或带口音的普通话，儿子叫小明。常说的词：小明、妈妈、吃饭、回来。",
+  "asr_hotwords": "小明|11",
+  "timezone_offset_hours": 8
+}
