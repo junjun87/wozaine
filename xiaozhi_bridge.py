@@ -105,7 +105,7 @@ def raise_alert(key, text, cooldown=24 * 3600):
     sys.stderr.write(f"[alert] {key}: {text}\n")  # device_id -> 最近 30 次开机 {ts, reason, last_action, uptime}
 
 
-asr_client.ALERT_HOOK = raise_alert  # 阿里云主线路失败（已改用腾讯）也要通知管理员
+asr_client.ALERT_HOOK = raise_alert  # 识别主线路失败（已改用备用）也要通知管理员
 tts_client.ALERT_HOOK = raise_alert  # MiniMax 失败（已改用 CosyVoice）也要通知管理员
 
 PERSONA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "persona.md")
@@ -1078,7 +1078,7 @@ def _note_upstream_error(exc):
         raise_alert("tts_down", "所有语音合成服务都失败，设备发不出声音了！" + msg[:300])
     elif "识别都失败" in msg or "语音识别失败（仅配置腾讯云）" in msg:
         # 教训：旧规则只认个别错误码时，主备都挂了也可能没人知道。
-        # 现在不猜错误码：主备两家识别都失败（或仅配腾讯云且失败）就告警（主线路单独失败由 asr_client 自己告警）
+        # 现在不猜错误码：所有配置的识别线路都失败就告警（主线路单独失败由 asr_client 自己告警）
         raise_alert("asr_down", "语音识别不可用，设备听不懂孩子说话了！" + msg[:300])
     elif "insufficient balance" in low or "1008" in msg:
         raise_alert("minimax_balance", "MiniMax（克隆声音）账户余额不足，设备现在发不出声音！请马上充值：platform.minimaxi.com")

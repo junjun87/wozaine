@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""asr_client 离线单测：仅配腾讯云直连不误告警、双路主备降级与记账（不调用任何云服务）。"""
+"""asr_client 离线单测：DeepSeek/阿里/腾讯的直连、降级与记账（不调用任何云服务）。"""
 from __future__ import annotations
 
 import os
