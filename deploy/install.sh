@@ -24,6 +24,7 @@ done
 
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_USER="$(id -un)"
+umask 077
 cd "$APP_DIR"
 say() { printf '\n\033[1;32m[install]\033[0m %s\n' "$*"; }
 die() { printf '\n\033[1;31m[install] %s\033[0m\n' "$*"; exit 1; }
@@ -32,8 +33,13 @@ sudo -v || die "需要 sudo 权限。"
 
 # ---- 0. 先检查配置文件（缺东西就别白装半天依赖）----
 mkdir -p data public
+chmod 700 data public 2>/dev/null || true
 [ -f family.json ] || { cp family.example.json family.json; say "已生成 family.json —— 记得改成你家的信息"; }
 [ -f persona.md ] || { cp persona.example.md persona.md; say "已生成 persona.md —— 记得把【方括号】换成你家的真实情况"; }
+chmod 600 family.json persona.md 2>/dev/null || true
+if grep -q '【' persona.md 2>/dev/null; then
+    say "!! persona.md 里还有【方括号】占位，正式用之前一定要填成你家的真实情况"
+fi
 if [ ! -f .env ]; then
     cp .env.example .env; chmod 600 .env
     die "已生成 .env。请先填好里面标「必填」的密钥和域名，再重新运行本脚本。"
@@ -44,13 +50,20 @@ setenv() { if grep -qE "^$1=" .env; then sed -i "s#^$1=.*#$1=$2#" .env; else ech
 
 missing=""
 for k in DEEPSEEK_API_KEY MINIMAX_API_KEY MINIMAX_VOICE_ID; do [ -n "$(getenv $k)" ] || missing="$missing $k"; done
-[ -n "$(getenv DASHSCOPE_API_KEY)$(getenv TENCENT_SECRET_ID)" ] || missing="$missing DASHSCOPE_API_KEY(或TENCENT_SECRET_ID/KEY)"
+if [ -n "$(getenv TENCENT_SECRET_ID)" ] && [ -z "$(getenv TENCENT_SECRET_KEY)" ]; then
+    missing="$missing TENCENT_SECRET_KEY"
+fi
+# DeepSeek Key 已包含 ASR；阿里云/腾讯云是可选的识别备用
 [ -z "$missing" ] || die ".env 还缺：$missing"
 if [ -n "$DOMAIN" ]; then
     setenv XIAOZHI_PUBLIC_WS_URL "wss://$DOMAIN/xiaozhi/ws"
     setenv XIAOZHI_PUBLIC_OTA_URL "https://$DOMAIN/xiaozhi/ota/"
 fi
-case "$(getenv XIAOZHI_PUBLIC_WS_URL)" in *YOUR_DOMAIN*|"") die "请用 --domain 指定域名，或在 .env 里填 XIAOZHI_PUBLIC_WS_URL / XIAOZHI_PUBLIC_OTA_URL";; esac
+for k in XIAOZHI_PUBLIC_WS_URL XIAOZHI_PUBLIC_OTA_URL; do
+    case "$(getenv "$k")" in
+        *YOUR_DOMAIN*|"") die "请用 --domain 指定域名，或在 .env 里填 XIAOZHI_PUBLIC_WS_URL / XIAOZHI_PUBLIC_OTA_URL";;
+    esac
+done
 # ---- 1. 系统依赖 ----
 say "安装系统依赖（python3-venv、ffmpeg、libopus、nginx、certbot）"
 PKGS="python3 python3-venv python3-pip ffmpeg libopus0 curl openssl"
@@ -105,6 +118,7 @@ sudo systemctl restart xiaozhi-bridge.service
 sudo systemctl start daily-report.timer voice-keepalive.timer device-monitor.timer
 
 # ---- 7. nginx + HTTPS ----
+CERT_OK=1
 if [ "$WITH_NGINX" = 1 ]; then
     [ -n "$DOMAIN" ] || DOMAIN="$(getenv XIAOZHI_PUBLIC_OTA_URL | sed -E 's#https?://([^/]+)/.*#\1#')"
     say "配置 nginx：$DOMAIN"
@@ -115,9 +129,9 @@ if [ "$WITH_NGINX" = 1 ]; then
         sudo nginx -t && sudo systemctl reload nginx
         say "申请 HTTPS 证书（域名要已经解析到这台服务器，80/443 端口要放行）"
         if [ -n "$EMAIL" ]; then
-            sudo certbot --nginx -d "$DOMAIN" -m "$EMAIL" --agree-tos --redirect -n || say "!! 证书申请失败，修好 DNS/端口后执行：sudo certbot --nginx -d $DOMAIN"
+            sudo certbot --nginx -d "$DOMAIN" -m "$EMAIL" --agree-tos --redirect -n || { CERT_OK=0; say "!! 证书申请失败，修好 DNS/端口后执行：sudo certbot --nginx -d $DOMAIN"; }
         else
-            sudo certbot --nginx -d "$DOMAIN" --redirect || say "!! 证书申请失败，修好 DNS/端口后执行：sudo certbot --nginx -d $DOMAIN"
+            sudo certbot --nginx -d "$DOMAIN" --redirect || { CERT_OK=0; say "!! 证书申请失败，修好 DNS/端口后执行：sudo certbot --nginx -d $DOMAIN"; }
         fi
     else
         say "$CONF 已存在，不覆盖（要重装就先删掉它）"
@@ -133,6 +147,15 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: applicat
 echo "[health] 设备 OTA 接口: HTTP $code"; [ "$code" = 200 ] || ok=0
 code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3093/login || true)
 echo "[health] 管理台: HTTP $code"; [ "$code" = 200 ] || ok=0
+if [ "$WITH_NGINX" = 1 ]; then
+    if [ "$CERT_OK" != 1 ]; then
+        echo "[health] HTTPS 证书没有申请成功"; ok=0
+    elif ! curl -fsS --max-time 10 "https://$DOMAIN/login" >/dev/null 2>&1; then
+        echo "[health] HTTPS 入口访问失败（检查 DNS / 安全组 / nginx 证书）"; ok=0
+    else
+        echo "[health] HTTPS 入口: OK"
+    fi
+fi
 if [ "$ok" = 1 ]; then
     say "全部正常。管理台：https://${DOMAIN:-你的域名}/  设备 OTA 地址：$(getenv XIAOZHI_PUBLIC_OTA_URL)"
     say "下一步：给设备刷固件并把 OTA 地址设成上面这个（见 firmware/README.md），然后看 docs/使用说明.md"
@@ -140,5 +163,5 @@ if [ "$ok" = 1 ]; then
         printf '\n\033[1;33m[注意] 现在任何知道你域名的设备都能连上来、消耗你的接口额度。\n设备一连上，就把它的 MAC 填进 .env 的 XIAOZHI_ALLOWED_DEVICE_IDS，并设 XIAOZHI_REQUIRE_DEVICE_TOKEN=1，再运行一次本脚本。\033[0m\n'
     fi
 else
-    die "有服务没起来：journalctl -u xiaozhi-bridge -u companion -n 100 --no-pager 看看报错"
+    die "有服务没起来或 HTTPS 入口不通：先看 journalctl -u xiaozhi-bridge -u companion -n 100 --no-pager；证书问题用 sudo certbot --nginx -d ${DOMAIN:-你的域名}"
 fi

@@ -1075,7 +1075,7 @@ def _note_upstream_error(exc):
     msg = str(exc)
     low = msg.lower()
     if "合成都失败" in msg:
-        raise_alert("tts_down", "MiniMax 和阿里 CosyVoice 语音合成都失败，设备发不出声音了！" + msg[:300])
+        raise_alert("tts_down", "所有语音合成服务都失败，设备发不出声音了！" + msg[:300])
     elif "识别都失败" in msg or "语音识别失败（仅配置腾讯云）" in msg:
         # 教训：旧规则只认个别错误码时，主备都挂了也可能没人知道。
         # 现在不猜错误码：主备两家识别都失败（或仅配腾讯云且失败）就告警（主线路单独失败由 asr_client 自己告警）

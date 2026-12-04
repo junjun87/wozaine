@@ -5,6 +5,7 @@ After=network-online.target
 [Service]
 Type=oneshot
 User=__APP_USER__
+UMask=0077
 WorkingDirectory=__APP_DIR__
 EnvironmentFile=__APP_DIR__/.env
 Environment=COMPANION_DATA_DIR=__APP_DIR__/data

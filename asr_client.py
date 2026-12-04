@@ -42,6 +42,13 @@ TENCENT_REGION = os.environ.get("TENCENT_ASR_REGION", "ap-shanghai")
 TENCENT_ENGINE = os.environ.get("TENCENT_ASR_ENGINE", "16k_zh")
 TENCENT_HOTWORDS = os.environ.get("TENCENT_ASR_HOTWORDS", family.ASR_HOTWORDS)
 
+# DeepSeek 全家桶里的语音识别（同一个 DEEPSEEK_API_KEY，不需要额外 Key）。
+# 一次上传完整音频，不支持流式；16k 单声道 PCM 会包成 WAV 发过去。
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
+DEEPSEEK_ASR_URL = os.environ.get("DEEPSEEK_ASR_URL", "https://api.deepseek.com/v1/tools/asr")
+# 官方限时价 0.39 元/小时，只用来估算
+DEEPSEEK_ASR_PRICE_PER_SEC = float(os.environ.get("DEEPSEEK_ASR_PRICE_PER_SEC", "0.0001083"))
+
 SAMPLE_RATE = 16000
 
 # 识别用量自己记账（管理页「维护」显示）：阿里百炼的 API Key 查不了账户余额，只能靠这里估算花了多少。
@@ -66,7 +73,7 @@ def _alert(key, text):
 
 
 def _record(field, seconds=0.0):
-    """记一笔：field = aliyun / tencent（识别成功，累计句数和秒数）或 aliyun_fail / all_fail（只计次数）。
+    """记一笔：field = deepseek / aliyun / tencent（识别成功，累计句数和秒数）或 xxx_fail / all_fail（只计次数）。
     记账失败绝不能影响识别本身。"""
     try:
         os.makedirs(DATA_DIR, exist_ok=True)
@@ -108,10 +115,13 @@ def usage_summary():
                 acc["sec"] = round(acc["sec"] + item.get("sec", 0.0), 1)
         ali = out.get("aliyun", {}).get("sec", 0.0)
         out["aliyun_cost"] = round(ali * ALIYUN_PRICE_PER_SEC, 2)
+        deep = out.get("deepseek", {}).get("sec", 0.0)
+        out["deepseek_cost"] = round(deep * DEEPSEEK_ASR_PRICE_PER_SEC, 2)
         return out
 
     return {"today": total([today]), "month": total([d for d in usage if d.startswith(month)]),
-            "price_per_sec": ALIYUN_PRICE_PER_SEC}
+            "price_per_sec": ALIYUN_PRICE_PER_SEC,
+            "deepseek_price_per_sec": DEEPSEEK_ASR_PRICE_PER_SEC}
 
 
 def _pcm_to_wav(pcm_bytes):
@@ -142,6 +152,30 @@ def _tencent_hotwords():
     have = [x.split("|")[0] for x in TENCENT_HOTWORDS.split(",") if x]
     extra = [f"{w}|10" for w in _typo_hotwords() if w not in have and len(w) <= 30]
     return ",".join([x for x in TENCENT_HOTWORDS.split(",") if x] + extra[:120])
+
+
+def _deepseek(pcm_bytes, timeout):
+    if not DEEPSEEK_API_KEY:
+        raise RuntimeError("DeepSeek DEEPSEEK_API_KEY 未配置")
+    if len(pcm_bytes) > 120 * SAMPLE_RATE * 2:
+        raise RuntimeError("DeepSeek 识别单次音频最长 120 秒")
+    wav = _pcm_to_wav(pcm_bytes)
+    if len(wav) > 8 * 1024 * 1024:
+        raise RuntimeError("DeepSeek 识别单次音频不能超过 8 MiB")
+    resp = requests.post(
+        DEEPSEEK_ASR_URL,
+        headers={"Authorization": "Bearer " + DEEPSEEK_API_KEY},
+        files={"file": ("speech.wav", wav, "audio/wav")},
+        timeout=max(timeout, 30),
+    )
+    if resp.status_code != 200:
+        try:
+            err = resp.json()
+            detail = f"{err.get('error', {}).get('message') or err}"
+        except ValueError:
+            detail = resp.text[:200]
+        raise RuntimeError(f"DeepSeek 识别报错 HTTP {resp.status_code} {detail}")
+    return (resp.json().get("text") or "").strip()
 
 
 def _aliyun(pcm_bytes, timeout):
@@ -224,42 +258,41 @@ def tencent_balance():
 
 
 def transcribe_pcm(pcm_bytes, timeout=15):
-    """pcm_bytes: 16k/16bit/单声道 PCM 原始字节。返回识别出的文字。两家都失败才抛 RuntimeError。"""
+    """pcm_bytes: 16k/16bit/单声道 PCM 原始字节。返回识别出的文字。
+    按 DeepSeek → 阿里云 → 腾讯云 的顺序尝试；只配了其中一家时直接走那一家。全部失败才抛 RuntimeError。"""
     seconds = len(pcm_bytes) / (SAMPLE_RATE * 2)
-    # 只配了腾讯云、没配阿里云时，直接走腾讯，避免每句话误记 aliyun_fail 和触发告警
-    if not DASHSCOPE_API_KEY and TENCENT_SECRET_ID and TENCENT_SECRET_KEY:
+    providers = []
+    if DEEPSEEK_API_KEY:
+        providers.append(("deepseek", "DeepSeek", _deepseek))
+    if DASHSCOPE_API_KEY:
+        providers.append(("aliyun", "阿里云百炼", _aliyun))
+    if TENCENT_SECRET_ID and TENCENT_SECRET_KEY:
+        providers.append(("tencent", "腾讯云", _tencent))
+    if not providers:
+        raise RuntimeError("没有配置可用的语音识别服务：DEEPSEEK_API_KEY / DASHSCOPE_API_KEY / 腾讯云密钥至少填一个")
+    errors = []
+    for i, (key, label, fn) in enumerate(providers):
         try:
-            text = _tencent(pcm_bytes, timeout)
-            _record("tencent", seconds)
+            text = fn(pcm_bytes, timeout)
+            _record(key, seconds)
             return text
         except Exception as exc:
-            _record("all_fail")
-            raise RuntimeError(f"语音识别失败（仅配置腾讯云）：{exc}") from exc
-    try:
-        text = _aliyun(pcm_bytes, timeout)
-        _record("aliyun", seconds)
-        return text
-    except Exception as exc:
-        primary_err = exc
-    _record("aliyun_fail")
-    _alert("asr_aliyun", f"阿里云语音识别失败，已临时改用腾讯云：{primary_err}"
-                         "（欠费请到阿里云费用中心充值：https://billing-cost.console.aliyun.com/）")
-    try:
-        text = _tencent(pcm_bytes, timeout)
-        _record("tencent", seconds)
-        return text
-    except Exception as exc:
-        _record("all_fail")
-        raise RuntimeError(f"阿里云和腾讯云识别都失败：{primary_err}；{exc}") from exc
+            errors.append(f"{label}: {exc}")
+            _record(f"{key}_fail")
+            if i < len(providers) - 1:
+                _alert(f"asr_{key}", f"{label}语音识别失败，已临时改用下一个识别服务：{exc}")
+            else:
+                _record("all_fail")
+                raise RuntimeError("语音识别都失败：" + "；".join(errors)) from exc
 
 
 if __name__ == "__main__":
-    # 自检：python3 asr_client.py some.wav|.mp3 [aliyun|tencent]
+    # 自检：python3 asr_client.py some.wav|.mp3 [deepseek|aliyun|tencent]
     import subprocess
     path = sys.argv[1]
     pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1"],
                          capture_output=True, check=True).stdout
     which = sys.argv[2] if len(sys.argv) > 2 else ""
-    fn = {"aliyun": _aliyun, "tencent": _tencent}.get(which, lambda p, t: transcribe_pcm(p, t))
+    fn = {"deepseek": _deepseek, "aliyun": _aliyun, "tencent": _tencent}.get(which, lambda p, t: transcribe_pcm(p, t))
     t0 = time.time()
     print(fn(pcm, 15), f"({time.time() - t0:.1f}s)")

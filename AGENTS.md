@@ -10,7 +10,7 @@
 
 | 路径 | 是什么 |
 |---|---|
-| `xiaozhi_bridge.py` | 核心服务。实现小智（xiaozhi-esp32）设备协议：OTA（:3096）、设备 WebSocket（:3097）、对讲（:3098）。收音 → `vad.py` 断句 → `asr_client.py` 识别 → `deepseek_client.py` 生成回复 → `tts_client.py` 合成 → Opus 发回设备 |
+| `xiaozhi_bridge.py` | 核心服务。实现小智（xiaozhi-esp32）设备协议：OTA（:3096）、设备 WebSocket（:3097）、对讲（:3098）。收音 → `vad.py` 断句 → `asr_client.py` 识别（DeepSeek/阿里/腾讯）→ `deepseek_client.py` 生成回复 → `tts_client.py` 合成（MiniMax/DeepSeek/CosyVoice）→ Opus 发回设备 |
 | `server.py` + `web/` | 手机管理台（:3093），网页登录、家人账号、对话记录、日报、记忆、成长记录、错字本、维护 |
 | `realtime_server.py` | 管理台「通话」页的浏览器全双工语音（:3095），可选 |
 | `daily_report.py` | 每晚任务：日报、整理记忆、摘成长记录（`story.py`）、写书（`book.py`）、错字本回改（`typo_book.py`） |
@@ -48,7 +48,7 @@
 - 有没有服务器？（没有的话建议：Ubuntu 22.04/24.04，2 核 4G，有公网 IP，放行 80/443；
   大陆服务器需要已备案域名，否则建议香港 / 海外服务器）
 - 有没有域名？打算用哪个子域名？（需要先把 A 记录解析到服务器 IP）
-- 已经有哪些账号：DeepSeek、阿里云百炼、腾讯云、MiniMax？
+- 已经有哪些账号：DeepSeek（对话 + 语音识别）、MiniMax（克隆声音）？阿里云百炼/腾讯云识别是可选的备用。
 - 有没有设备？是哪块板子？（见 [docs/硬件.md](docs/硬件.md)。我们的固件/ROM 基于征辰 Minicam，但不是推荐购买；其他板子可改 sdkconfig 或让 AI 按 firmware/README 改编）
 - 告警想发到哪里：企业微信群、飞书群、钉钉群，还是邮件？
 - （可选）有没有能导出 iCal 订阅链接的日历，想让 AI 知道你最近的行程？
@@ -57,9 +57,9 @@
 
 带用户完成 [docs/部署.md](docs/部署.md) 第 1、2 节。最少需要：
 
-- `DEEPSEEK_API_KEY`
-- `DASHSCOPE_API_KEY`（阿里云百炼）或 `TENCENT_SECRET_ID` + `TENCENT_SECRET_KEY`，建议两个都配
-- `MINIMAX_API_KEY`、`MINIMAX_GROUP_ID`、`MINIMAX_VOICE_ID`
+- `DEEPSEEK_API_KEY`（对话 + 语音识别，同一个 Key）
+- `MINIMAX_API_KEY`、`MINIMAX_GROUP_ID`、`MINIMAX_VOICE_ID`（克隆声音；没有复刻前先用 `male-qn-qingse`）
+- 可选备用：`DASHSCOPE_API_KEY`（阿里云百炼）或 `TENCENT_SECRET_ID` + `TENCENT_SECRET_KEY`
 
 声音复刻要点：用户本人 1～3 分钟**自然聊天**的录音，不要念稿；在 MiniMax 控制台或按其官方接口文档做快速复刻。
 还没复刻好可以先用 `MINIMAX_VOICE_ID=male-qn-qingse` 跑通。
@@ -73,7 +73,7 @@
 
 ## 4. 写配置
 
-1. `cp .env.example .env && chmod 600 .env`，按用户给的值填写。必填：大模型、识别、合成三组密钥。
+1. `cp .env.example .env && chmod 600 .env`，按用户给的值填写。必填：DeepSeek（对话 + 识别）和 MiniMax（克隆声音）；阿里云/腾讯云识别备用可选。
    `XIAOZHI_PUBLIC_WS_URL` / `XIAOZHI_PUBLIC_OTA_URL` 可以留给安装脚本的 `--domain` 自动填。
    有告警渠道就填 `ALERT_WEBHOOK_URL` 和 `ALERT_WEBHOOK_KIND`。
 2. `cp family.example.json family.json`，按阶段 1 的回答填。**注意角色映射**：`elder_*` 一组填孩子

@@ -49,16 +49,16 @@
 - **不知道就说不知道**：每轮对话都塞进真实的时间、天气和你的日程，绝不编一个像真的一样的答案。
 - **悄悄记录，不说破**：不会对孩子说「我在记录」「这是成长档案」，就是家人想知道你今天的事。
 - 成长纪念册里每一段都标着出自孩子哪一句原话，点开就能听到当时的声音。
-- 两家语音识别、两家语音合成互为备份；任何一家欠费都会立刻告诉你——孩子那边，不该是一片沉默。
+- 识别默认用 DeepSeek，阿里云/腾讯云可选做备用；合成用 MiniMax 克隆声音，失败时 DeepSeek 预设音色或 CosyVoice 顶上。任何一家欠费都会立刻告诉你——孩子那边，不该是一片沉默。
 
 ## 它由什么组成
 
 ```mermaid
 flowchart LR
     D["小盒子（ESP32-S3 + 麦克风 + 喇叭）<br/>跑开源的小智固件"] -- "WSS 语音流" --> B["xiaozhi_bridge.py<br/>收音、断句、对话"]
-    B --> ASR["语音识别<br/>阿里云 / 腾讯云"]
+    B --> ASR["语音识别<br/>DeepSeek / 阿里云 / 腾讯云"]
     B --> LLM["DeepSeek<br/>人设 + 记忆 + 时间天气 + 成长题"]
-    B --> TTS["家人的克隆声音<br/>MiniMax / CosyVoice"]
+    B --> TTS["家人的克隆声音<br/>MiniMax / DeepSeek 兜底 / CosyVoice"]
     B --> DATA[("data/<br/>对话、录音、记忆、成长册")]
     P["你的手机浏览器"] -- "HTTPS 登录" --> S["server.py + web/<br/>管理台"]
     S --> DATA
@@ -67,7 +67,7 @@ flowchart LR
 
 - **设备**：[小智 AI（xiaozhi-esp32）](https://github.com/78/xiaozhi-esp32) 支持的 ESP32-S3 开发板。原项目实测征辰 Minicam（不推荐购买，只说明它跑通了）；别的板子可改配置或让 AI 改编。见 [docs/硬件.md](docs/硬件.md)。
 - **服务器**：一台 2 核 4G 的云主机 + 一个域名（HTTPS）。所有对话和录音只存在你自己的服务器上。
-- **云服务**：DeepSeek（对话）、阿里云百炼或腾讯云（语音识别）、MiniMax（声音克隆），都按量付费。
+- **云服务**：DeepSeek（对话 + 语音识别，同一个 Key）、MiniMax（声音克隆；失败时 DeepSeek 预设音色兜底），阿里云百炼/腾讯云识别可选做备用；都按量付费。
 
 ## 要花多少、难不难
 
@@ -91,7 +91,7 @@ flowchart LR
 
 ```bash
 git clone https://github.com/junjun87/wozaine.git && cd wozaine
-cp .env.example .env                  # 填 DeepSeek / 识别 / MiniMax 的密钥
+cp .env.example .env                  # 填 DeepSeek（对话+识别）和 MiniMax（声音）的密钥
 cp family.example.json family.json    # 改成你家孩子的资料；elder_* 填孩子，child_* 填 AI 扮演的家人
 cp persona.example.md persona.md      # 你平时怎么跟孩子说话（最重要，慢慢改）
 cp typo_seed.example.json typo_seed.json  # 可选：孩子常说的名字、容易听错的词
@@ -160,7 +160,7 @@ bash deploy/install.sh --domain chat.example.com --email you@example.com
 - 语音活动检测用 [Silero VAD](https://github.com/snakers4/silero-vad)（MIT）；成长纪念册翻页用 [StPageFlip](https://github.com/Nodlik/StPageFlip)（MIT）。
 - 「每次只问一个问题、攒成一本书」的思路来自 [StoryWorth](https://www.storyworth.com/)。
 - 原项目实测的板型是征辰 Minicam（说明来源，不是购物推荐）；编译靠 ESP-IDF。
-- 对话 / 识别 / 克隆声音分别使用 DeepSeek、阿里云或腾讯云、MiniMax（及 CosyVoice 备份）。
+- 对话 / 识别 / 克隆声音分别使用 DeepSeek（含 ASR）、阿里云或腾讯云（可选备用）、MiniMax（及 DeepSeek TTS / CosyVoice 备份）。
 
 ## 许可
 
