@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """语音合成：MiniMax 克隆音色为主，阿里云百炼 CosyVoice 复刻音色兜底。
 
-MiniMax 没钱了（或者出别的错）就用 CosyVoice，妈妈那边不能哑。
-CosyVoice 音色用孩子 15 秒左右的录音复刻（cosyvoice-v3-plus，北京地域，每万字约 2 元）。
+MiniMax 没钱了（或者出别的错）就用 CosyVoice，孩子那边不能哑。
+CosyVoice 音色用你自己（爸爸/妈妈）15 秒左右的录音复刻（cosyvoice-v3-plus，北京地域，每万字约 2 元）。
 实测 v3-flash 不够像，v3-plus 声音更像，但慢——整句合成完才返回，
 短句约 1.4 秒、两三句话的长段 4–6 秒（MiniMax 约 1 秒）。只做兜底，所以先不改成边合成边播。
 MiniMax 失败一次就告警（上层 24 小时去重），两家都失败才抛异常，交给上层放兜底语音。

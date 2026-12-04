@@ -10,8 +10,8 @@ StoryWorth 的核心做法：每周给父母一个问题 → 父母用自己的�
 
 文件（都在 DATA_DIR/story/）：
   questions.json   题库 + 每题状态（offered_at / asked_count / answered / parent / source）
-  entries.jsonl    每条故事：日期、问题、妈妈原话（逐句，不改）、一句话概括、章节
-  biography.md     自动整理的传记（原话用引用块原样保留，整理文字单独标出）
+  entries.jsonl    每条成长记录：日期、问题、孩子原话（逐句，不改）、一句话概括、章节
+  biography.md     自动整理的成长册（原话用引用块原样保留，整理文字单独标出）
 """
 import json
 import os
@@ -149,7 +149,7 @@ def pick_question(today=None):
 # ---------------- "核实与反馈"模式：把整理好的故事讲给她听，请她认一认 ----------------
 def pick_retell(today=None):
     """挑一段值得核实的故事：原话够多（≥3 句）、还没核实过或 14 天前核实的、不是今天新讲的。
-    第一次挑到时用 DeepSeek 把它整理成 AI 讲给妈妈听的一小段话（只用她说过的内容，不添加），存回条目。"""
+    第一次挑到时用 DeepSeek 把它整理成 AI 讲给孩子听的一小段话（只用他说过的内容，不添加），存回条目。"""
     today = today or time.strftime("%Y-%m-%d")
     ents = load_entries()
     cand = [e for e in ents if len(e.get("quotes", [])) >= 3 and e.get("date", "") < today
@@ -161,12 +161,12 @@ def pick_retell(today=None):
     e = cand[0]
     if not e.get("retell"):
         head = family.adapt_prompt(
-            "你是{child}，下面是你妈妈前几天跟你讲的一件事（她的原话和概括）。请把要跟她一起回顾的内容拆成 **3 到 6 个小点**，"
+            "你是{child}，下面是{elder_label}前几天跟你讲的一件事（她的原话和概括）。请把要跟她一起回顾的内容拆成 **3 到 6 个小点**，"
             "每个点一句话、不超过 20 个字、只讲一件事，第二人称（\"你那天……\"），大白话，家里人说话的口气，句尾带\"对吧？\"或\"是不是？\"。"
             "只用她说过的内容，一个细节都不要添加；地名人名照她说的。按事情发生的顺序排。"
             "严格输出 JSON：{{\"points\": [\"...\", \"...\"]}}\n\n"
             "她回答的问题："
-        ).format(child=family.CHILD_NAME)
+        ).format(child=family.CHILD_NAME, elder_label=family.ELDER_LABEL)
         prompt = f"{head}{e.get('question', '')}\n概括：{e.get('summary', '')}\n原话：\n" + "\n".join(e.get("quotes", []))
         try:
             raw = deepseek_client._chat([{"role": "user", "content": prompt}], temperature=0.3).strip()
@@ -206,8 +206,8 @@ def retell_block(e, turn=1):
         if k == 0:
             step = (
                 family.adapt_prompt(
-                    "\n**这次是你主动喊的她，她刚应了一声。你这一句这么说：先\"哎，在啊\"接住她，再说\"前几天你跟我讲了{chapter}的事，妈妈记着呢，说给你听听\"，然后只说第 1 点：**\n"
-                ).format(chapter=e.get("chapter", "前几天"))
+                    "\n**这次是你主动喊的她，她刚应了一声。你这一句这么说：先\"哎，在啊\"接住她，再说\"前几天你跟我讲了{chapter}的事，{child_role}记着呢，说给你听听\"，然后只说第 1 点：**\n"
+                ).format(chapter=e.get("chapter", "前几天"), child_role=family.CHILD_ROLE)
                 + f"「{pts[0]}」\n"
                 + family.adapt_prompt("**说完就停，等她回。后面的点一轮说一个，不要一口气全说。**")
             )
@@ -228,7 +228,7 @@ def retell_block(e, turn=1):
 - 每轮只说一两句，说完就停。她年纪小，一长串她记不住。
 - 她说"不对"：问"哪儿不对？"，听完用她的话重复一遍确认，别争、别解释你为什么记错。
 - 她顺着讲出了新东西：那比核对重要，先听她讲，追一小步就够；这一轮的点可以放到下一轮再核。
-- 她不想说、或者"记不得了"：就说"没事，妈妈记着呢"，直接收尾聊回眼前的事。
+- 她不想说、或者"记不得了"：就说"没事，我记着呢"，直接收尾聊回眼前的事。
 - 绝不说"记录""成长档案""采访"。
 """)
     return f"\n{header}\n{step}\n{rules}"
@@ -474,11 +474,11 @@ def generate_personal_questions(facts, max_new=3):
     return n
 
 
-# ---------------- 整理成传记 ----------------
+# ---------------- 整理成成长册 ----------------
 def compile_biography():
     ents = load_entries()
     lines = [
-        f"# {family.ELDER_LABEL}的故事",
+        f"# {family.ELDER_LABEL}的成长记录",
         "",
         f"_由“我在呢”从{family.ELDER_LABEL}平时和 AI 的聊天里一点点攒出来的。引用块里是{family.ELDER_LABEL}的原话（语音识别的，只按错字本改了听错的词，识别原文另存可查）；其他是整理。更新于 {time.strftime('%Y-%m-%d')}。_",
         "",
@@ -506,7 +506,7 @@ def compile_biography():
                 lines.append(f"_核实（{v['date']}）：{family.ELDER_PRONOUN}说「{v['verdict']}」_")
                 lines.append("")
     if total == 0:
-        lines.append("_还没有故事。AI 会在聊天里慢慢问。_")
+        lines.append("_还没有成长记录。AI 会在聊天里慢慢问。_")
     text = "\n".join(lines)
     with _LOCK, file_lock(BIO_PATH):
         orig_mode = None

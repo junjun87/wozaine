@@ -190,7 +190,7 @@ MEMORY_CRITERIA = (
 
 def _elder(text):
     """提示词模板里默认写的是「妈妈 / 母亲 / 妈 / 她 / 儿子」；family.json 换了称呼就跟着换。
-    只用在模板上，不要套到老人的原话上。"""
+    只用在模板上，不要套到孩子的原话上。"""
     return family.adapt_prompt(text)
 
 

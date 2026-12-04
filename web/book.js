@@ -66,8 +66,8 @@
   const NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
   const tocItems = [];
 
-  pagesEl.push(mk('cover', `<div class="title-cols">${esc(book.title).split(/[，,]/).map((t) => `<h1>${t}</h1>`).join('')}</div><div class="sub">${esc(book.subtitle || '')}</div><div class="seal">我在呢</div><div class="meta">${book.entries || 0} 段讲述 · ${book.quotes || 0} 句原话 · 更新于 ${esc(book.generated_at || '')}</div>`));
-  pagesEl.push(mk('', `<div class="body intro"><p>这本书里，<br>左边是${HL}自己说的话，<br>一个字没改，点 ▶ 能听见${P}的声音；<br>右边是家人替${P}理出来的故事。</p></div>`));
+  pagesEl.push(mk('cover', `<div class="title-cols">${esc(book.title).split(/[，,]/).map((t) => `<h1>${t}</h1>`).join('')}</div><div class="sub">${esc(book.subtitle || '')}</div><div class="seal">我在呢</div><div class="meta">${book.entries || 0} 段成长 · ${book.quotes || 0} 句原话 · 更新于 ${esc(book.generated_at || '')}</div>`));
+  pagesEl.push(mk('', `<div class="body intro"><p>这本书里，<br>左边是${HL}自己说的话，<br>一个字没改，点 ▶ 能听见${P}的声音；<br>右边是家人替${P}理出来的成长记录。</p></div>`));
   const tocPage = mk('toc', `<h2>目录</h2><ol id="tocList"></ol>`); pagesEl.push(tocPage);
 
   let folioNo = 0;
@@ -82,8 +82,8 @@
       const textPage = mk('', `<div class="running">${esc(ch.title)}</div><div class="body">${sp.html.map((h) => `<p>${h}</p>`).join('')}</div>${folio(folioNo + 2)}`);
       const notePage = mk('notes', `<div class="running">${P}说</div><div class="note-rule"></div>${notes || `<div class="note"><span class="q gold">（这一段没有直接引${P}的话）</span></div>`}${folio(folioNo + 1)}`);
       folioNo += 2;
-      if (portrait) { pagesEl.push(textPage, notePage); }      // 手机：先读故事，翻过去听原话
-      else { padToLeft(); pagesEl.push(notePage, textPage); }  // 对开：左原话、右故事
+      if (portrait) { pagesEl.push(textPage, notePage); }      // 手机：先读记录，翻过去听原话
+      else { padToLeft(); pagesEl.push(notePage, textPage); }  // 对开：左原话、右成长记录
     });
     if (ch.threads && ch.threads.length) {
       padToLeft();

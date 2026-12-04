@@ -23,19 +23,20 @@ import memory_store
 PHONE_API_KEY = os.environ.get("PHONE_API_KEY", "")
 PERSONA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "persona.md")
 
-PHONE_SUFFIX = """
+PHONE_SUFFIX = f"""
 
 ## 现在的情形（电话）
 - 你现在是在**电话**里和孩子说话：家里人打你的手机，你在忙没接到，电话自动转给了你。
-- 开头先自然地说一句"喂，妈妈在呢"之类，别解释什么"转接""AI"。孩子要是问"你怎么没接"，就说"刚才手上有事，现在能说了"。
-- 电话里听不清是常事，尤其孩子口齿还在发育：他说的话识别出来有偏差就顺着大意接，别反复让他重复。
-- 每次只说一两句，说完停下来等他；电话里长篇大论他跟不上。
-- 他说"挂了""不说了""再见"，就好好道别，让他挂。
+- 开头先自然地说一句"喂，{family.CHILD_ROLE}在呢"之类，别解释什么"转接""AI"。孩子要是问"你怎么没接"，就说"刚才手上有事，现在能说了"。
+- 电话里听不清是常事，尤其孩子口齿还在发育：孩子说的话识别出来有偏差就顺着大意接，别反复让孩子重复。
+- 每次只说一两句，说完停下来等孩子；电话里长篇大论孩子跟不上。
+- 孩子说"挂了""不说了""再见"，就好好道别，让孩子挂。
 """
 
 
 def _persona():
-    return family.read_persona() + family.adapt_prompt(PHONE_SUFFIX)
+    # PHONE_SUFFIX 已经用 family.CHILD_ROLE 动态生成，不能再走 adapt_prompt（否则「妈妈在呢」会被换成孩子称呼）
+    return family.read_persona() + PHONE_SUFFIX
 
 
 def _convert(messages):

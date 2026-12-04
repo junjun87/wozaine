@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""持久记忆：妈妈这条对话线的长期事实 + 最近对话记录。
+"""持久记忆：孩子这条对话线的长期事实 + 最近对话记录。
 
 单用户场景，不做多租户设计。事实列表由 deepseek_client 在每轮结束后
 提炼追加；这里只管读写存储，不碰模型调用。
@@ -96,7 +96,7 @@ def delete_fact_at(index):
 
 def append_history(role, text, audio=None, raw=None):
     """audio: 这句话对应的录音/合成语音，相对 DATA_DIR 的路径（如 audio/2026-09-16/210501_user.mp3）
-    妈妈的话（role=user）入库前按错字本纠正：text 存纠正后的，asr_raw 存识别原文，fixes 记改了哪几处（可撤销）。
+    孩子的话（role=user）入库前按错字本纠正：text 存纠正后的，asr_raw 存识别原文，fixes 记改了哪几处（可撤销）。
     raw: 调用方已经纠正过 text 时，把识别原文传进来。"""
     _ensure_dir()
     item = {"role": role, "text": text, "ts": time.strftime("%Y-%m-%d %H:%M:%S")}
@@ -107,7 +107,7 @@ def append_history(role, text, audio=None, raw=None):
             fixed, fixes = typo_book.correct(source)
             if fixes:
                 item.update(text=fixed, asr_raw=source, fixes=fixes)
-        except Exception as exc:  # 错字本出任何问题都不能丢妈妈的话
+        except Exception as exc:  # 错字本出任何问题都不能丢孩子的话
             import sys
             sys.stderr.write(f"[typo] 入库纠正失败：{exc}\n")
     if audio:

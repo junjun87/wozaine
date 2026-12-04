@@ -21,19 +21,19 @@ import story
 
 BOOK_PATH = os.path.join(story.STORY_DIR, "book.json")
 TITLE = family.BOOK_TITLE
-SUBTITLE = f"关于{family.ELDER_NAME}的成长 · {family.CHILD_NAME}{family.CHILD_ROLE}记录"
+SUBTITLE = f"关于{family.ELDER_NAME}的成长 · {family.CHILD_ROLE}{family.CHILD_NAME}记录"
 
-CHAPTER_PROMPT = """你在写一记录孩子成长的纪念册，这本册子记的是{elder_name}（{elder_brief}，{elder_birth}生）从小到大的点点滴滴，书名《{book_title}》。
-材料是孩子平时和妈妈"{child}"（AI 替身）聊天时讲的事，下面是「{chapter}」这一章的全部材料：每条有编号，
+CHAPTER_PROMPT = """你在写一本记录孩子成长的纪念册，这本册子记的是{elder_name}（{elder_brief}，{elder_birth}生）从小到大的点点滴滴，书名《{book_title}》。
+材料是孩子平时和{child_role}"{child}"（AI 替身）聊天时讲的事，下面是「{chapter}」这一章的全部材料：每条有编号，
 每条里是孩子的原话（逐句，语音识别的，有错字、重复、断句错），后面是一句概括，有的还有后来核实时的态度和更正。
 
 请把这一章写成纪念册里的一章：
-- 笔法温暖、具体、有画面，像一个妈妈在翻着旧记录回想孩子的成长：用第三人称（"她"；第一次出现用"{elder_name}"），克制、真实，不煽情、不评价、不总结大道理。
+- 笔法温暖、具体、有画面，像一个{child_role}在翻着旧记录回想孩子的成长：用第三人称（"她"；第一次出现用"{elder_name}"），克制、真实，不煽情、不评价、不总结大道理。
 - **只能用材料里孩子说过的事实**。一个人名、地名、年份、物件都不许添；原话里听不清、说乱了的地方，可以写成"她说得含糊"或者照她说的写。孩子前后说法不一致（比如年份），照实写"她有时说……有时说……"，不要替她裁决。
 - 把零散的原话组织成有顺序、有呼吸的叙述，可以引用孩子的原话（用引号，照抄，错字可以改回通顺的字，但意思和用词不变）。
 - 分成 {n_para} 段左右，每段 60-160 字。每段必须注明依据：refs 里列出这一段用到的原话编号（如 "E3-2" 表示第 3 条第 2 句）。没有依据的段落不要写。
 - 给这一章起一个册子的章名（4-10 个字，像书名，不要用"关于""的故事"），放在 title。
-- 最后列出 2-3 个"线头"（threads）：孩子提到了但没展开、你作为读者最想知道的具体小事；每个线头给一句妈妈问孩子的话（大白话，一件小事，一句话能答）。
+- 最后列出 2-3 个"线头"（threads）：孩子提到了但没展开、你作为读者最想知道的具体小事；每个线头给一句{child_role}问孩子的话（大白话，一件小事，一句话能答）。
 
 严格输出 JSON：
 {{"title": "章名", "paragraphs": [{{"text": "……", "refs": ["E1-1", "E1-3"]}}], "threads": [{{"text": "线头是什么", "question": "怎么问孩子"}}]}}
@@ -85,8 +85,8 @@ def render_chapter(chapter, entries):
     n_para = max(3, min(12, 2 + len(entries)))
     prompt = family.adapt_prompt(CHAPTER_PROMPT).format(
         elder_name=family.ELDER_NAME, elder_brief=family.ELDER_BRIEF, elder_birth=family.ELDER_BIRTH,
-        book_title=family.BOOK_TITLE, child=family.CHILD_NAME, chapter=chapter, n_para=n_para,
-        material=_material(entries)[-24000:],
+        book_title=family.BOOK_TITLE, child=family.CHILD_NAME, child_role=family.CHILD_ROLE,
+        chapter=chapter, n_para=n_para, material=_material(entries)[-24000:],
     )
     raw = deepseek_client._chat([{"role": "user", "content": prompt}], temperature=0.5).strip()
     if raw.startswith("```"):

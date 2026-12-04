@@ -158,7 +158,7 @@ Windows 上也可以用乐鑫的图形工具 Flash Download Tool，地址填 `0x
 把下面整段复制给你的 AI 编程助手（Claude / Cursor / Codex 等），并附上你板子的引脚说明或厂商小智板级代码：
 
 ```text
-我在用「我在呢」开源仓（runliu2me/wozaine）的 firmware 补丁。
+我在用「我在呢」孩子成长记录版（junjun87/wozaine）的 firmware 补丁。
 补丁基于 78/xiaozhi-esp32 提交 563a4f0，默认板型是征辰 Minicam（zhengchen-minicam）。
 我实际用的板子是：【在这里写板子型号 / 链接 / 引脚表】
 请你：

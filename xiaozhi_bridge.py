@@ -170,10 +170,10 @@ MAX_UTTERANCE_FRAMES = int(30 * 1000 / OPUS_FRAME_MS)  # ~30s 硬上限，防止
 
 # auto 模式（拍一下连续对话）的服务器端断句参数。VAD 帧 = 32ms
 VAD_ONSET_FRAMES = 8          # 连续 ~256ms 有人声才算开口
-VAD_OFFSET_FRAMES = 40        # 连续 ~1.3s 静音才算说完——老人说话中间停顿多，宁可等一等
+VAD_OFFSET_FRAMES = 40        # 连续 ~1.3s 静音才算说完——孩子说话中间停顿多，宁可等一等
 VAD_PREROLL_FRAMES = 20       # 开口前预留 ~640ms，避免吞掉第一个字
 MAX_UTTERANCE_VAD_FRAMES = int(30 * 1000 / 32)
-CONVERSATION_IDLE_SECONDS = int(os.environ.get("XIAOZHI_IDLE_SECONDS", "30"))  # 这么久没人说话就结束对话，设备回待命（90 秒太长，老人会觉得它一直在听）
+CONVERSATION_IDLE_SECONDS = int(os.environ.get("XIAOZHI_IDLE_SECONDS", "30"))  # 这么久没人说话就结束对话，设备回待命（90 秒太长，孩子会觉得它一直在听）
 
 # 下行音质/流畅度
 OPUS_BITRATE = 48000      # 16k 单声道语音，48kbps 基本透明（libopus 默认会低很多）
@@ -412,7 +412,7 @@ class DeviceSession:
         self.low_battery_said_at = 0.0
         self.story_q = None          # 这场对话里要问的成长问题（StoryWorth 式成长记录，见 story.py）
         self.story_entry = None      # "核实"模式：这场要讲给她听的那段故事
-        self.story_after_turns = 1   # 妈妈说了几句之后才把故事题给模型
+        self.story_after_turns = 1   # 孩子说了几句之后才把成长题给模型
         self.proactive_story = False
         self.user_turns = 0
 
@@ -764,8 +764,8 @@ class DeviceSession:
         threading.Thread(target=self._speak_worker, args=(text, cancel_event), daemon=True).start()
 
     async def push_speech(self, text):
-        """管理页面"主动对妈妈说一句话"：设备空闲时直接把这句话用孩子的克隆声音放出去。
-        放完设备会进入聆听（auto 模式），妈妈可以接着回，30 秒没人说话自动收。"""
+        """管理页面"主动对孩子说一句话"：设备空闲时直接把这句话用父母的克隆声音放出去。
+        放完设备会进入聆听（auto 模式），孩子可以接着回，30 秒没人说话自动收。"""
         if self.state not in ("listening", "user_speaking"):
             return False, f"设备正忙（{self.state}），稍后再试"
         if self.vad_in_speech:
@@ -782,7 +782,7 @@ class DeviceSession:
         return True, "已发送"
 
     def _speak_fallback(self, cancel_event, tts_started):
-        """某一环（识别/DeepSeek/MiniMax）出错时，别让妈妈那边只是一片沉默：
+        """某一环（识别/DeepSeek/MiniMax）出错时，别让孩子那边只是一片沉默：
         用提前合成好的一句话告诉她"网络不好，等会儿再来"。合成结果缓存在磁盘上，
         所以哪怕 MiniMax 本身挂了也能说出来。"""
         try:
@@ -895,7 +895,7 @@ class DeviceSession:
         except Exception:
             traceback.print_exc()
         self._emit({"__kind__": "json", "type": "stt", "text": user_text})
-        # 把妈妈这句话的原声存下来（管理页记录里可以回放），并且**马上**记进对话记录：
+        # 把孩子这句话的原声存下来（管理页记录里可以回放），并且**马上**记进对话记录：
         # 不能等回复放完才一起记：她中途拍一下（取消），这句话就丢了
         user_audio = memory_store.save_audio(pcm, SAMPLE_RATE, "user")
         memory_store.append_history("user", user_text, audio=user_audio, raw=asr_raw)

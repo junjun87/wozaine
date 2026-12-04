@@ -1,6 +1,6 @@
 // 我在呢 · 管理台
 // 体验原则（像手表表盘）：一眼可读、没事安静、有事清楚、主控件可感、电量和在线放在最前面。
-// 结构：基础工具 → 首页（表盘/告警/复杂功能/日报）→ 对讲 → 记录 → 故事 → 记忆/错字本 → 维护/测试对话 → 启动
+// 结构：基础工具 → 首页（表盘/告警/复杂功能/日报）→ 对讲 → 记录 → 成长 → 记忆/错字本 → 维护/测试对话 → 启动
 'use strict';
 
 // ---------- 基础 ----------
@@ -551,7 +551,7 @@ $('genReport').addEventListener('click', async () => {
   finally { $('genReport').disabled = false; }
 });
 
-// ---------- 故事 ----------
+// ---------- 成长记录 ----------
 async function loadStory() {
   try {
     const s = await api('/api/story');
@@ -566,7 +566,7 @@ async function loadStory() {
     $('storyEntryCount').textContent = s.entries + ' 段';
     window._storyText = s.biography || '';
     const bio = $('storyBio'); bio.innerHTML = '';
-    if (!s.entry_list.length) bio.innerHTML = emptyState('还没有故事', 'AI 会在聊天里找合适的时机，慢慢问。');
+    if (!s.entry_list.length) bio.innerHTML = emptyState('还没有成长记录', 'AI 会在聊天里找合适的时机，慢慢问。');
     const byCh = {};
     s.entry_list.forEach((e) => { (byCh[e.chapter] = byCh[e.chapter] || []).push(e); });
     Object.keys(s.chapters).forEach((ch) => {
@@ -599,7 +599,7 @@ async function loadStory() {
     });
   } catch (e) { toast('读取失败：' + e.message, true); }
 }
-// 每段故事一个播放器：顺着原话一句句播，当前句反白；点句子从那句开始；暂停/继续；停止回到开头
+// 每段成长记录一个播放器：顺着原话一句句播，当前句反白；点句子从那句开始；暂停/继续；停止回到开头
 let _storyPlayer = null;
 function setupStoryPlayer(card, e) {
   const spans = Array.from(card.querySelectorAll('.sq'));

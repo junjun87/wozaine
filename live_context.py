@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""每一轮对话前拼进提示词的"此时此刻的真实情况"：当前时间、孩子和老人所在城市的实时天气。
+"""每一轮对话前拼进提示词的"此时此刻的真实情况"：当前时间、孩子和父母所在城市的实时天气。
 
 模型自己不知道现在几点、什么天气，问它就只会编（实测：晚上 11 点半它说下午 3 点半）。
 所以这些事实每轮都从真实来源取，塞进 system prompt，让它"照着念"而不是"猜"。
@@ -16,7 +16,7 @@ import urllib.request
 
 import family
 
-# 城市在 family.json 里配置；孩子和老人同城就只查一个
+# 城市在 family.json 里配置；孩子和父母同城就只查一个
 _E, _C = family.ELDER_CITY, family.CHILD_CITY
 if family.SAME_CITY:
     PLACES = [(_E["name"], _E["lat"], _E["lon"], f"你和{family.ELDER_LABEL}都在{_E['name']}")]
@@ -105,7 +105,7 @@ SCHEDULE_PATH = os.path.join(os.environ.get("COMPANION_DATA_DIR", os.path.join(o
 
 def schedule_block():
     """孩子的日程（data/schedule.json，可选），由 sync_schedule.py 从日历同步过来。
-    妈妈问"你忙什么""什么时候回来"，就照实说，不编行程。没有这个文件就什么都不加。"""
+    孩子问"你忙什么""什么时候回来"，就照实说，不编行程。没有这个文件就什么都不加。"""
     try:
         with open(SCHEDULE_PATH, "r", encoding="utf-8") as f:
             d = json.load(f)

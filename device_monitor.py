@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""老人那台设备的离线告警（systemd timer 每 15 分钟跑一次，见 systemd/device-monitor.timer）。
+"""孩子那台设备的离线告警（systemd timer 每 15 分钟跑一次，见 systemd/device-monitor.timer）。
 
-设备放在老人家里，没人会盯着它。这里做三件事：
+设备放在孩子身边，没人会盯着它。这里做三件事：
   1. 桥接服务本身连不上 → 告警
-  2. 老人的设备超过 OFFLINE_AFTER 秒没和服务器说过话 → 告警（之后每 24 小时提醒一次）
+  2. 孩子的设备超过 OFFLINE_AFTER 秒没和服务器说过话 → 告警（之后每 24 小时提醒一次）
   3. 恢复上线 → 告一声"恢复了"
 另外把桥接服务攒下的服务级故障（识别/合成欠费、电量低等）取走发出去。
 
@@ -39,7 +39,7 @@ STATE_PATH = os.path.join(DATA_DIR, "device_monitor.json")
 
 BRIDGE_STATUS_URL = os.environ.get("XIAOZHI_STATUS_URL", "http://127.0.0.1:3096/xiaozhi/ota/status")
 CTL_TOKEN = os.environ.get("XIAOZHI_CTL_TOKEN", "")
-ELDER_DEVICE_ID = os.environ.get("XIAOZHI_ELDER_DEVICE_ID", "").lower()   # 老人那台设备的 MAC（小写，冒号分隔）
+ELDER_DEVICE_ID = os.environ.get("XIAOZHI_ELDER_DEVICE_ID", "").lower()   # 孩子那台设备的 MAC（小写，冒号分隔）
 OFFLINE_AFTER = int(os.environ.get("XIAOZHI_OFFLINE_AFTER", str(2 * 3600)))   # 2 小时没联系就算离线
 REALERT_EVERY = 24 * 3600
 ALERT_WEBHOOK_URL = os.environ.get("ALERT_WEBHOOK_URL", "")
@@ -105,7 +105,7 @@ BALANCE_ALERT_BELOW = float(os.environ.get("DEEPSEEK_BALANCE_ALERT_BELOW", "30")
 
 
 def check_balance(state, now):
-    """DeepSeek 余额快用完时提前提醒（一天最多一次）。没钱了设备只会说"网络不好"，妈妈不会知道是欠费。"""
+    """DeepSeek 余额快用完时提前提醒（一天最多一次）。没钱了设备只会说"网络不好"，家人不会知道是欠费。"""
     key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not key or now - state.get("balance_checked_at", 0) < 24 * 3600:
         return
@@ -175,7 +175,7 @@ def main():
             sent.add(k)
     state["alerts_sent"] = sorted(sent)[-50:]
 
-    # 2) 老人的设备
+    # 2) 孩子的设备
     online = any(d.get("device_id") == ELDER_DEVICE_ID for d in status.get("devices", []))
     last_seen = float((status.get("last_seen") or {}).get(ELDER_DEVICE_ID) or 0)
     # 桥接刚重启时 last_seen 为空：用上次记录的值，避免误报
