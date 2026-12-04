@@ -41,7 +41,7 @@
 
 ## 我们在意的细节
 
-代码不复杂，花时间最多的是这些设计取舍（完整版见 [docs/设计理念.md](docs/设计理念.md)，原文面向老人场景，成长版按本文配置理解即可）：
+代码不复杂，花时间最多的是这些设计取舍（完整版见 [docs/设计理念.md](docs/设计理念.md)）：
 
 - 每次开口第一句固定是「宝贝，妈妈在呢」——项目名「我在呢」就是这么来的。
 - 两三句话就收，不肉麻、不像客服；说出来的话像「说」的，不是「写」的。
@@ -118,13 +118,13 @@ bash deploy/install.sh --domain chat.example.com --email you@example.com
 | [docs/网络安全.md](docs/网络安全.md) | 要上公网的人 | 端口、三道门、设备口令、nginx 故意做了什么 |
 | [SECURITY.md](SECURITY.md) | 安全审稿人 | 必做清单、风险提示、漏洞报告 |
 | [firmware/README.md](firmware/README.md) | 刷固件的人 | 用哪个版本的小智固件、怎么打补丁、编译、烧录、设 OTA 地址 |
-| [docs/使用说明.md](docs/使用说明.md) | 孩子的家人 | 怎么教孩子用、管理台每一页、日常维护（原文面向老人，界面相通） |
+| [docs/使用说明.md](docs/使用说明.md) | 孩子的家人 | 怎么教孩子用、管理台每一页、日常维护 |
 | [docs/定制指南.md](docs/定制指南.md) | 想改得更像自己的人 | 人设、家庭档案、故事题库、日历、电话线路、换服务商 |
 | [docs/设计理念.md](docs/设计理念.md) | 想知道为什么这么做的人 | 每一个为使用者想过的细节 |
 
 ## 常见问题
 
-**不买硬件，能先看看管理台吗？** 能。`python3 tools/demo_data.py demo-data` 生成一套演示数据（注：脚本内容仍是原版老人场景，仅供看界面），装好依赖后
+**不买硬件，能先看看管理台吗？** 能。`python3 tools/demo_data.py demo-data` 生成一套演示数据（注：脚本内容仍是原版场景，仅供看界面），装好依赖后
 `COMPANION_DATA_DIR=demo-data venv/bin/python3 server.py`，浏览器打开 http://127.0.0.1:3093 就能看到上面截图里的样子。
 想看设备在线、离线、快没电、出故障时首页长什么样，再开一个终端跑 `python3 tools/demo_bridge.py --scene offline`（场景还有 `ok`、`talking`、`charging`、`low`、`alert`），它假装是一台设备。
 
