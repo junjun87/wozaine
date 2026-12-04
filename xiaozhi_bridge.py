@@ -410,7 +410,7 @@ class DeviceSession:
         self.volume = None           # 最近一次查到的喇叭音量（0-100）
         self.battery = None          # {"level": 0-100, "charging": bool}
         self.low_battery_said_at = 0.0
-        self.story_q = None          # 这场对话里要问的故事问题（StoryWorth 式口述传记，见 story.py）
+        self.story_q = None          # 这场对话里要问的成长问题（StoryWorth 式成长记录，见 story.py）
         self.story_entry = None      # "核实"模式：这场要讲给她听的那段故事
         self.story_after_turns = 1   # 妈妈说了几句之后才把故事题给模型
         self.proactive_story = False
@@ -1079,7 +1079,7 @@ def _note_upstream_error(exc):
     elif "识别都失败" in msg or "语音识别失败（仅配置腾讯云）" in msg:
         # 教训：旧规则只认个别错误码时，主备都挂了也可能没人知道。
         # 现在不猜错误码：主备两家识别都失败（或仅配腾讯云且失败）就告警（主线路单独失败由 asr_client 自己告警）
-        raise_alert("asr_down", "语音识别不可用，设备听不懂老人说话了！" + msg[:300])
+        raise_alert("asr_down", "语音识别不可用，设备听不懂孩子说话了！" + msg[:300])
     elif "insufficient balance" in low or "1008" in msg:
         raise_alert("minimax_balance", "MiniMax（克隆声音）账户余额不足，设备现在发不出声音！请马上充值：platform.minimaxi.com")
     elif "402" in msg or "Insufficient" in msg:

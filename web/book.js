@@ -1,6 +1,6 @@
 (async function () {
   const me = await fetch('/api/me').then((r) => r.json()).catch(() => ({}));
-  const L = me.elder_label || '妈妈';
+  const L = me.elder_label || '宝贝';
   const data = await fetch('/api/book').then((r) => r.json());
   const book = data.book, ENT = data.entries;
   if (!book.chapters || !book.chapters.length) { document.getElementById('loading').textContent = '书还没开始写。和' + L + '聊几天，今晚就有第一章。'; return; }
@@ -76,7 +76,7 @@
     tocItems.push({ title: ch.title, idx: pagesEl.length, orig: ch.chapter });
     const firstQuote = (() => { for (const p of ch.paragraphs) for (const r of p.refs) { const e = ENT[r.id]; if (e && e.quotes[r.q]) return e.quotes[r.q]; } return ''; })();
     pagesEl.push(mk('chap-open', `<div class="num">第${NUM[ci] || ci + 1}章</div><h2>${esc(ch.title)}</h2><div class="orig">${esc(ch.chapter)}</div>`));
-    pagesEl.push(mk('', `<div class="running">题记</div><div class="body epigraph"><p>“${esc(firstQuote)}”</p><p class="by">——${esc((book.subtitle || '').split('口述')[0])}</p></div>`));
+    pagesEl.push(mk('', `<div class="running">题记</div><div class="body epigraph"><p>“${esc(firstQuote)}”</p><p class="by">——${esc((book.subtitle || '').split('·').pop().trim())}</p></div>`));
     paginateChapter(ch).forEach((sp) => {
       const notes = sp.refs.map((r, i) => noteHtml(i + 1, r)).join('');
       const textPage = mk('', `<div class="running">${esc(ch.title)}</div><div class="body">${sp.html.map((h) => `<p>${h}</p>`).join('')}</div>${folio(folioNo + 2)}`);

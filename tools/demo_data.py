@@ -5,7 +5,10 @@
     python3 tools/demo_data.py <输出目录>
     COMPANION_DATA_DIR=<输出目录> venv/bin/python3 server.py
 
-人物都是编的：成都的王秀英老太太，老伴周建国，女儿小红，外孙豆豆，AI 扮演儿子小明。
+★注意：下面的演示剧本是【原版「陪老人」场景】（王秀英老太太 / 儿子小明 / 往事回忆），
+只在演示数据生成时使用，不影响正式运行。本项目已改为「孩子成长记录」场景，
+但演示剧本未重写——如需在成长版里用 demo 模式展示，可按下面同样的结构，
+把 DAYS/REPORTS/FACTS/STORIES 里的人物和对话换成孩子与父母即可（格式见各段落注释）。
 对话放在「今天往前数 4 天到昨天」，这样首页（看昨天）和记录页一打开就有内容。
 只用标准库；文件格式和 memory_store.py / story.py / book.py / typo_book.py 读写的一致。
 """
@@ -339,7 +342,7 @@ def main():
         })
     _write_json(os.path.join(story_dir, "book.json"), {
         "title": fam_profile["book_title"],
-        "subtitle": f"{fam_profile['elder_name']}口述 · 她的儿子{fam_profile['child_name']}整理",
+        "subtitle": f"关于{fam_profile['elder_name']}的成长 · {fam_profile['child_name']}{fam_profile.get('child_role','妈妈')}记录",
         "chapters": book_chapters, "generated_at": f"{dates[-1]} 23:40",
         "entries": len(entries), "quotes": sum(len(e["quotes"]) for e in entries)})
     _write_json(os.path.join(story_dir, "questions.json"), qs)

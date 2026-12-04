@@ -116,20 +116,20 @@
   </div>
 </section>
 
-<!-- 故事：口述传记 -->
-<section class="tab" id="tab-story" aria-label="故事">
-  <p class="page-kicker"><span data-elder-pronoun>她</span>的一生，每次只问一件小事</p>
+<!-- 成长记录 -->
+<section class="tab" id="tab-story" aria-label="成长记录">
+  <p class="page-kicker"><span data-elder-pronoun>她</span>的成长，每次只记一件小事</p>
   <div class="card">
-    <div class="card-head"><h2><span data-elder-label>妈妈</span>的故事</h2><span class="btn-row"><a class="subtle" href="/book">翻开那本书</a><a class="subtle" href="/api/story/export" download>导出</a></span></div>
-    <details class="help"><summary>故事是怎么攒起来的</summary><div class="hint hint-more">聊天时找合适的时机问一句往事；每晚把原话摘进传记，错字也留着，原声能回放。</div></details>
+    <div class="card-head"><h2><span data-elder-label>宝贝</span>的成长记录</h2><span class="btn-row"><a class="subtle" href="/book">翻开成长册</a><a class="subtle" href="/api/story/export" download>导出</a></span></div>
+    <details class="help"><summary>成长记录是怎么攒起来的</summary><div class="hint hint-more">聊天时找合适的时机问一句今天的事；每晚把原话摘进成长册，错字也留着，原声能回放。</div></details>
     <div id="storyProgress" class="story-progress"></div>
     <div class="btnrow mt-12"><button type="button" class="small secondary" id="storyRebuild">把今天的对话整理进去</button></div>
   </div>
   <div class="card">
     <details id="storyAskPanel">
-      <summary>我想让 AI 问<span data-elder-label>妈妈</span><span class="badge" id="storyQCount"></span></summary>
+      <summary>我想让 AI 问<span data-elder-label>宝贝</span><span class="badge" id="storyQCount"></span></summary>
       <div class="inline-row mt-10">
-        <input id="storyNewQ" type="text" placeholder="比如：你和爸爸第一次约会去哪儿了？" />
+        <input id="storyNewQ" type="text" placeholder="比如：你今天在学校跟谁一起玩了？" />
         <button type="button" id="storyAddQ" class="small">下次就问</button>
       </div>
       <div class="hint">你加的问题会优先问。下面是题库和进度：</div>
@@ -138,7 +138,7 @@
   </div>
   <div class="card">
     <details id="storyBioPanel" open>
-      <summary>传记<span class="badge" id="storyEntryCount"></span></summary>
+      <summary>成长册<span class="badge" id="storyEntryCount"></span></summary>
       <div class="btnrow mt-10"><button type="button" class="small secondary" id="storyCopyAll">复制全部</button></div>
       <div id="storyBio" class="mt-8"></div>
     </details>
@@ -162,7 +162,7 @@
   <div class="card admin-only" id="typoCard">
     <details id="typoPanel">
       <summary>错字本<span class="badge" id="typoCount"></span></summary>
-      <details class="help"><summary>错字本怎么用</summary><div class="hint hint-more"><span data-elder-label>妈妈</span>的话里，人名地名常被听错。确认一个正确的词后，以前和以后的记录都会改；原文留着，可以撤销。<br>
+      <details class="help"><summary>错字本怎么用</summary><div class="hint hint-more"><span data-elder-label>宝贝</span>口齿还在发育，老师、同学、动画片人物的名字常被听错。确认一个正确的词后，以前和以后的记录都会改；原文留着，可以撤销。<br>
         <b>直接改</b>：确认是错写就改。<b>看上下文</b>：交给模型逐处判断。<b>不算错</b>：撤销已改的，以后也不改。<br>
         每晚还会按读音自动找疑似写法。</div></details>
       <div id="typoStatus" class="hint"></div>

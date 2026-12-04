@@ -5,7 +5,7 @@
 
 // ---------- 基础 ----------
 const $ = (id) => document.getElementById(id);
-const ME = { role: null, label: '妈妈', pronoun: '她' };
+const ME = { role: null, label: '宝贝', pronoun: '他' };
 const isAdmin = () => ME.role === 'admin';
 function applyElderLabels() {
   document.querySelectorAll('[data-elder-label]').forEach((el) => { el.textContent = ME.label; });
@@ -514,7 +514,7 @@ async function loadDay() {
       const sep = document.createElement('div'); sep.className = 'session-sep'; sep.textContent = fmtTime(t.ts); body.appendChild(sep);
     }
     if (tm) lastT = tm;
-    // 老人说的在左，孩子（AI 用孩子的声音）说的在右——和聊天软件里「我在右边」一个习惯
+    // 孩子说的在左，家长（AI 用家长的声音）说的在右——和聊天软件里「我在右边」一个习惯
     const elder = t.role === 'user';
     const div = document.createElement('div'); div.className = 'bubble ' + (elder ? 'elder ai' : 'child me');
     div.appendChild(document.createTextNode(t.text));
@@ -642,7 +642,7 @@ $('storyAddQ').addEventListener('click', async () => {
 $('storyNewQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('storyAddQ').click(); });
 $('storyRebuild').addEventListener('click', async () => {
   $('storyRebuild').disabled = true; toast('正在整理今天的对话，十几秒');
-  try { const r = await post('/api/story/rebuild', {}); toast(r.added ? '新增 ' + r.added + ' 段' : '今天没有新的往事'); loadStory(); }
+  try { const r = await post('/api/story/rebuild', {}); toast(r.added ? '新增 ' + r.added + ' 段' : '今天没有新的成长记录'); loadStory(); }
   catch (e) { toast(e.message, true); }
   finally { $('storyRebuild').disabled = false; }
 });

@@ -1,18 +1,32 @@
 {
-  "_说明": "复制成 family.json 再改（family.json 不进 git）。字段含义见 family.py。",
-  "elder_name": "王秀英",
-  "elder_brief": "成都人，七十多岁，说四川话",
-  "elder_birth": "1950 年代",
-  "child_name": "小明",
-  "child_nickname": "明明",
-  "child_role": "儿子",
+  "_说明": "复制成 family.json 再改（family.json 不进 git）。字段含义见 family.py。★孩子成长记录版：elder_* 填【孩子】的信息（设备前聊天的人），child_* 填【父母】的信息（AI 用克隆声音扮演的人）。",
+  "elder_name": "豆豆",
+  "elder_brief": "五岁，幼儿园大班，活泼好动，说话有点奶气",
+  "elder_birth": "2021 年",
+  "child_name": "林晓",
+  "child_nickname": "晓晓",
+  "child_role": "妈妈",
   "elder_city": {"name": "成都", "lat": 30.67, "lon": 104.07},
-  "child_city": {"name": "北京", "lat": 39.90, "lon": 116.40},
-  "book_title": "妈，你慢慢说",
-  "elder_label": "妈妈",
-  "elder_call": "妈",
-  "elder_pronoun": "她",
-  "asr_context": "说话人是成都的老太太，说四川话或带口音的普通话，儿子叫小明。常说的词：小明、妈妈、吃饭、回来。",
-  "asr_hotwords": "小明|11",
-  "timezone_offset_hours": 8
+  "child_city": {"name": "成都", "lat": 30.67, "lon": 104.07},
+  "book_title": "豆豆长大啦",
+  "elder_label": "宝贝",
+  "elder_call": "豆豆",
+  "elder_pronoun": "他",
+  "asr_context": "说话人是一个五六岁的小朋友，口齿还不太清楚，常用词：妈妈、幼儿园、老师、同学、玩具、动画片。常说的名字：豆豆、林晓、王老师。",
+  "asr_hotwords": "豆豆|11,林晓|11,幼儿园|10",
+  "timezone_offset_hours": 8,
+  "greetings": [
+    "豆豆，妈妈在呢。今天怎么样？",
+    "豆豆，妈妈在呢。想妈妈啦？",
+    "豆豆，妈妈在呢。今天在学校玩什么了？",
+    "豆豆，妈妈在呢。跟妈妈说说今天的事儿。",
+    "豆豆，妈妈在呢。你先说，妈妈听着。",
+    "豆豆，妈妈在呢。今天开心吗？"
+  ],
+  "proactive_greetings": [
+    "豆豆，你在吗？",
+    "豆豆，在吗？"
+  ],
+  "low_battery_text": "豆豆，妈妈这边快没电了，告诉大人帮我接上充电线，给我充充电吧。",
+  "fallback_text": "豆豆，妈妈这边网络有点不好，你等一会儿再拍一下按钮找妈妈。"
 }

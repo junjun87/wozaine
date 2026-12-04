@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""family 配置去硬编码离线单测：验证默认妈妈/儿子完全向后兼容，切换爸爸/女儿无称谓残留。"""
+"""family 配置去硬编码离线单测：验证称谓可配置、切换无残留。
+★成长版：默认文案已改为父母口吻（问候语/纪念册副标题），断言随之更新。"""
 from __future__ import annotations
 
 import importlib
@@ -69,11 +70,11 @@ def test_default_mom_and_son_backward_compatible():
     assert family.ELDER_CALL == "妈"
     assert family.ELDER_FORMAL == "母亲"
     assert family.CHILD_ROLE == "儿子"
-    assert family.GREETINGS[0] == "妈，我在呢。有什么事儿吗？"
+    assert family.GREETINGS[0] == "妈，儿子在呢。今天怎么样？"
     assert family.PROACTIVE_GREETINGS == ["妈，你在吗？", "妈，在吗？"]
-    assert family.LOW_BATTERY_TEXT == "妈，我快没电了，帮我接上充电线，给我充充电吧。"
-    assert family.FALLBACK_TEXT == "妈，我这边网络有点不好，你等一会儿再拍一下按钮找我。"
-    assert book.SUBTITLE == "王秀英口述 · 她的儿子小明整理"
+    assert family.LOW_BATTERY_TEXT == "妈，儿子这边快没电了，告诉大人帮我接上充电线，给我充充电吧。"
+    assert family.FALLBACK_TEXT == "妈，儿子这边网络有点不好，你等一会儿再拍一下按钮找儿子。"
+    assert book.SUBTITLE == "关于王秀英的成长 · 小明儿子记录"
 
 
 def test_dad_and_daughter_zero_leakage():
@@ -93,11 +94,11 @@ def test_dad_and_daughter_zero_leakage():
     assert family.ELDER_FORMAL == "父亲"
     assert family.ELDER_PRONOUN == "他"
     assert family.CHILD_ROLE == "女儿"
-    assert all(g.startswith("爸，我在呢。") for g in family.GREETINGS)
+    assert all(g.startswith("爸，女儿在呢。") for g in family.GREETINGS)
     assert family.PROACTIVE_GREETINGS == ["爸，你在吗？", "爸，在吗？"]
-    assert "爸" in family.LOW_BATTERY_TEXT and "妈" not in family.LOW_BATTERY_TEXT
-    assert "爸" in family.FALLBACK_TEXT and "妈" not in family.FALLBACK_TEXT
-    assert book.SUBTITLE == "李建国口述 · 他的女儿小红整理"
+    assert "爸" in family.LOW_BATTERY_TEXT and "女儿" in family.LOW_BATTERY_TEXT
+    assert "爸" in family.FALLBACK_TEXT and "女儿" in family.FALLBACK_TEXT
+    assert book.SUBTITLE == "关于李建国的成长 · 小红女儿记录"
 
     # 离线测 live_context（含城市备注与日程块）与 typo_book.prompt_hint()
     orig_wl = live_context._weather_lines

@@ -1,5 +1,12 @@
 # 我在呢（wozaine）
 
+> **★ 本项目已改造为「孩子成长记录助手」**
+> 原项目是给爸妈的 AI 陪聊器；本分支把角色对调：**设备前是孩子，AI 用克隆的爸爸/妈妈声音陪孩子聊天，
+> 把孩子每天讲的事、学会的本领、成长的变化攒成一本成长纪念册，父母在手机上看成长日报。**
+> 部署前把 `persona.example.md`、`family.example.json` 复制到 `persona.md`、`family.json` 并按你家情况改，
+> 题库在 `story_seed.json`（成长主题，14 章 168 题）。下文原版说明中的「老人/往事」等字样，
+> 在改造后的配置里对应「孩子/成长」，机制不变。
+
 **她想你的时候，拍一下，就能听到你说：「妈，我在呢。」**
 
 给爸妈的 AI 陪聊小机器。桌上放一个巴掌大的盒子，老人拍一下按钮，就能听到**你的声音**，像你一样陪她聊家常；
@@ -8,7 +15,7 @@
 这是一个真实在用的项目：一位老人每天都在和它聊天。我们把它清洗干净开源出来，
 希望每一个没法天天陪在爸妈身边的人，都能给家里也放一台。
 
-<sub>English: [README.en.md](README.en.md) — *wozaine* ("I'm here") is an open-source, self-hosted AI voice companion for elderly parents. A tiny ESP32-S3 box speaks in your cloned voice, remembers their stories into a book, and sends daily reports to your phone. Any AI coding assistant can deploy it via [AGENTS.md](AGENTS.md).</sub>
+<sub>*wozaine* ("I'm here") is an open-source, self-hosted AI voice companion for elderly parents. A tiny ESP32-S3 box speaks in your cloned voice, remembers their stories into a book, and sends daily reports to your phone. Any AI coding assistant can deploy it via [AGENTS.md](AGENTS.md).</sub>
 
 <p align="center"><img src="docs/images/book.png" alt="她的故事，被写成一本可以翻的书：左页是她的原话，右页是整理的叙述" width="100%"></p>
 <p align="center"><sub>她讲过的往事，每晚被写成一本可以翻的书——左页是她的原话（点开能听录音），右页是整理的叙述。</sub></p>
@@ -114,7 +121,6 @@ bash deploy/install.sh --domain chat.example.com --email you@example.com
 | [docs/使用说明.md](docs/使用说明.md) | 老人的家人 | 怎么教老人用、管理台每一页、日常维护 |
 | [docs/定制指南.md](docs/定制指南.md) | 想改得更像自己的人 | 人设、家庭档案、故事题库、陪爸爸、日历、电话线路、换服务商 |
 | [docs/设计理念.md](docs/设计理念.md) | 想知道为什么这么做的人 | 每一个为老人想过的细节 |
-| [docs/致谢.md](docs/致谢.md) | 想看全部来源的人 | 开源、思路、硬件、云服务致敬 |
 
 ## 常见问题
 
@@ -145,11 +151,9 @@ bash deploy/install.sh --domain chat.example.com --email you@example.com
 
 ## 参与
 
-欢迎分享你家老人用下来发现的「不像」「不体贴」的地方，以及更多板子的适配经验。见 [CONTRIBUTING.md](CONTRIBUTING.md)；安全问题见 [SECURITY.md](SECURITY.md)。
+欢迎分享你家老人用下来发现的「不像」「不体贴」的地方，以及更多板子的适配经验。安全问题见 [SECURITY.md](SECURITY.md)。
 
 ## 致谢
-
-完整致敬页（部署后也可在登录页和管理台打开）：[docs/致谢.md](docs/致谢.md) · 机器清单 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 - 设备端基于 [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)（MIT）。
 - 语音活动检测用 [Silero VAD](https://github.com/snakers4/silero-vad)（MIT）；故事书翻页用 [StPageFlip](https://github.com/Nodlik/StPageFlip)（MIT）。

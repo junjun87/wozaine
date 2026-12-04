@@ -15,21 +15,22 @@ PATH = os.environ.get("COMPANION_FAMILY", os.path.join(BASE_DIR, "family.json"))
 EXAMPLE_PATH = os.path.join(BASE_DIR, "family.example.json")
 
 DEFAULTS = {
-    "elder_name": "王秀英",          # 老人的全名（只在故事书里用）
-    "elder_brief": "七十多岁",        # 一句话介绍老人，给模型做背景，如「成都人，七十多岁，说四川话」
-    "elder_birth": "1950 年代",       # 大概出生年代，写书用
-    "child_name": "小明",             # AI 扮演的那个孩子的名字（声音也是克隆他的）
-    "child_nickname": "明明",         # 系统里对这个 AI 的昵称（管理台、提示词里用）
-    "child_role": "儿子",             # AI 扮演的角色（儿子 / 女儿 / 孩子，用于提示词、日报和书的副标题）
-    "elder_city": {"name": "北京", "lat": 39.90, "lon": 116.40},   # 老人所在城市（报天气）
-    "child_city": {"name": "北京", "lat": 39.90, "lon": 116.40},   # 孩子所在城市；和老人同城就填一样的
-    "book_title": "妈，你慢慢说",     # 故事书书名
-    "elder_label": "妈妈",            # 管理台和提示词里的称呼（可改成「爸爸」「姥姥」等）
-    "elder_call": "",                # 口头呼唤称呼（如「妈」「爸」；不填就按 elder_label 推导）
-    "elder_formal": "",              # 书面称呼（如「母亲」「父亲」；不填就按 elder_label 推导）
-    "elder_pronoun": "",             # 管理台和提示词里怎么指代老人：她 / 他；不填就按称呼猜（爸、爷、公、伯、叔、舅 → 他）
-    "asr_context": "说话人是一位老人，口音可能比较重。常说的词：妈妈、吃饭、回来。",  # 给语音识别的提示
-    "asr_hotwords": "",              # 腾讯云识别热词，格式「词|权重,词|权重」，如「小明|11」
+    # ★ 孩子成长记录版：elder_* 填【孩子】（设备前聊天的人），child_* 填【父母】（AI 用克隆声音扮演的人）。
+    "elder_name": "豆豆",            # 孩子的全名（只在成长纪念册里用）
+    "elder_brief": "五岁，活泼好动",  # 一句话介绍孩子，给模型做背景，如「五岁，幼儿园大班，爱看动画片」
+    "elder_birth": "2021 年",         # 大概出生年月，写纪念册用
+    "child_name": "林晓",             # AI 扮演的那个家长的名字（声音也是克隆他/她的）
+    "child_nickname": "晓晓",         # 系统里对这个 AI 的昵称（管理台、提示词里用）
+    "child_role": "妈妈",             # AI 扮演的角色（妈妈 / 爸爸，用于提示词、日报和书的副标题）
+    "elder_city": {"name": "北京", "lat": 39.90, "lon": 116.40},   # 孩子所在城市（报天气）
+    "child_city": {"name": "北京", "lat": 39.90, "lon": 116.40},   # 家长所在城市；和孩子同城就填一样的
+    "book_title": "豆豆长大啦",       # 成长纪念册书名
+    "elder_label": "宝贝",            # 管理台和提示词里对孩子的称呼
+    "elder_call": "",                # 口头呼唤孩子的称呼（如孩子小名；不填就按 elder_label 推导）
+    "elder_formal": "",              # 书面称呼（不填就按 elder_label 推导）
+    "elder_pronoun": "",             # 怎么指代孩子：她 / 他；建议显式填，否则按称呼猜（爸、爷、公、伯、叔、舅 → 他）
+    "asr_context": "说话人是一个五六岁的小朋友，口齿还不太清楚。常说的词：妈妈、幼儿园、老师、玩具。",  # 给语音识别的提示
+    "asr_hotwords": "",              # 腾讯云识别热词，格式「词|权重,词|权重」，如「豆豆|11」
     "timezone_offset_hours": 8,      # 时区（北京时间 = 8）
 }
 
@@ -50,18 +51,19 @@ def _default_elder_formal(label):
     return label
 
 
-def _default_greetings(call):
+def _default_greetings(call, self_role="妈妈"):
+    """成长版：AI 扮演父母，用克隆声音开口。self_role 是 AI 扮演的角色（妈妈/爸爸）。"""
     return [
-        f"{call}，我在呢。有什么事儿吗？",
-        f"{call}，我在呢。想我了？",
-        f"{call}，我在呢。今天怎么样？",
-        f"{call}，我在呢。吃饭了没？",
-        f"{call}，我在呢。刚忙完，你说。",
-        f"{call}，我在呢。怎么啦？",
-        f"{call}，我在呢。你说，我听着。",
-        f"{call}，我在呢。今天感觉怎么样？",
-        f"{call}，我在呢。慢慢说，不急。",
-        f"{call}，我在呢。今天出去转了没？",
+        f"{call}，{self_role}在呢。今天怎么样？",
+        f"{call}，{self_role}在呢。想{self_role}啦？",
+        f"{call}，{self_role}在呢。跟{self_role}说说今天的事。",
+        f"{call}，{self_role}在呢。今天在学校玩什么了？",
+        f"{call}，{self_role}在呢。你先说，{self_role}听着。",
+        f"{call}，{self_role}在呢。怎么啦？",
+        f"{call}，{self_role}在呢。今天开心吗？",
+        f"{call}，{self_role}在呢。慢慢说，不急。",
+        f"{call}，{self_role}在呢。今天学了什么新本事？",
+        f"{call}，{self_role}在呢。{self_role}想听你讲讲。",
     ]
 
 
@@ -102,13 +104,13 @@ ASR_HOTWORDS = P["asr_hotwords"]
 TZ_HOURS = P["timezone_offset_hours"]
 SAME_CITY = ELDER_CITY.get("name") == CHILD_CITY.get("name")
 
-GREETINGS = [str(x).strip() for x in (P.get("greetings") or []) if str(x).strip()] or _default_greetings(ELDER_CALL)
+GREETINGS = [str(x).strip() for x in (P.get("greetings") or []) if str(x).strip()] or _default_greetings(ELDER_CALL, CHILD_ROLE)
 PROACTIVE_GREETINGS = (
     [str(x).strip() for x in (P.get("proactive_greetings") or []) if str(x).strip()]
     or _default_proactive_greetings(ELDER_CALL)
 )
-LOW_BATTERY_TEXT = str(P.get("low_battery_text") or "").strip() or f"{ELDER_CALL}，我快没电了，帮我接上充电线，给我充充电吧。"
-FALLBACK_TEXT = str(P.get("fallback_text") or "").strip() or f"{ELDER_CALL}，我这边网络有点不好，你等一会儿再拍一下按钮找我。"
+LOW_BATTERY_TEXT = str(P.get("low_battery_text") or "").strip() or f"{ELDER_CALL}，{CHILD_ROLE}这边快没电了，告诉大人帮我接上充电线，给我充充电吧。"
+FALLBACK_TEXT = str(P.get("fallback_text") or "").strip() or f"{ELDER_CALL}，{CHILD_ROLE}这边网络有点不好，你等一会儿再拍一下按钮找{CHILD_ROLE}。"
 
 _PROMPT_TOKEN_RE = re.compile(r"妈妈|母亲|妈|她|儿子")
 
