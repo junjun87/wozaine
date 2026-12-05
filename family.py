@@ -15,21 +15,22 @@ PATH = os.environ.get("COMPANION_FAMILY", os.path.join(BASE_DIR, "family.json"))
 EXAMPLE_PATH = os.path.join(BASE_DIR, "family.example.json")
 
 DEFAULTS = {
-    # ★ 孩子成长记录版：elder_* 填【孩子】（设备前聊天的人），child_* 填【父母】（AI 用克隆声音扮演的人）。
+    # ★ 孩子成长记录版：elder_* 填【孩子】（设备前聊天的人），child_* 填【AI 扮演的家人】。
+    # 角色不是固定枚举：child_role 可以是妈妈、爸爸、奶奶、爷爷等任意称呼；elder_label 可以是宝贝、豆豆、儿子、女儿等。
     "elder_name": "豆豆",            # 孩子的全名（只在成长纪念册里用）
     "elder_brief": "五岁，活泼好动",  # 一句话介绍孩子，给模型做背景，如「五岁，幼儿园大班，爱看动画片」
     "elder_birth": "2021 年",         # 大概出生年月，写纪念册用
-    "child_name": "林晓",             # AI 扮演的那个家长的名字（声音也是克隆他/她的）
+    "child_name": "林晓",             # AI 扮演的那个家人的名字（声音也是克隆他/她的）
     "child_nickname": "晓晓",         # 系统里对这个 AI 的昵称（管理台、提示词里用）
-    "child_role": "妈妈",             # AI 扮演的角色（妈妈 / 爸爸，用于提示词、日报和书的副标题）
+    "child_role": "妈妈",             # AI 扮演的角色（妈妈/爸爸/奶奶/爷爷/…，用于提示词、日报和书的副标题）
     "elder_city": {"name": "北京", "lat": 39.90, "lon": 116.40},   # 孩子所在城市（报天气）
-    "child_city": {"name": "北京", "lat": 39.90, "lon": 116.40},   # 家长所在城市；和孩子同城就填一样的
+    "child_city": {"name": "北京", "lat": 39.90, "lon": 116.40},   # AI 扮演的家人所在城市；和孩子同城就填一样的
     "book_title": "豆豆长大啦",       # 成长纪念册书名
-    "elder_label": "宝贝",            # 管理台和提示词里对孩子的称呼
+    "elder_label": "宝贝",            # 管理台和提示词里对孩子的称呼（宝贝/儿子/女儿/…）
     "elder_call": "",                # 口头呼唤孩子的称呼（如孩子小名；不填就按 elder_label 推导）
     "elder_formal": "",              # 书面称呼（不填就按 elder_label 推导）
-    "elder_pronoun": "",             # 怎么指代孩子：她 / 他；建议显式填，否则按称呼猜（爸、爷、公、伯、叔、舅 → 他）
-    "asr_context": "说话人是一个五六岁的小朋友，口齿还不太清楚。常说的词：妈妈、幼儿园、老师、玩具。",  # 给语音识别的提示
+    "elder_pronoun": "",             # 怎么指代孩子：她 / 他；建议显式填，否则按称呼猜（儿子/孙子/男孩 → 他；女儿/孙女/女孩 → 她）
+    "asr_context": "说话人是一个五六岁的小朋友，口齿还不太清楚。常说的词：爸爸妈妈、幼儿园、老师、玩具。",  # 给语音识别的提示
     "asr_hotwords": "",              # 腾讯云识别热词，格式「词|权重,词|权重」，如「豆豆|11」
     "timezone_offset_hours": 8,      # 时区（北京时间 = 8）
 }
@@ -52,7 +53,7 @@ def _default_elder_formal(label):
 
 
 def _default_greetings(call, self_role="妈妈"):
-    """成长版：AI 扮演父母，用克隆声音开口。self_role 是 AI 扮演的角色（妈妈/爸爸）。"""
+    """成长版：AI 扮演家人，用克隆声音开口。self_role 是 AI 扮演的角色（妈妈/爸爸/其他家人称呼）。"""
     return [
         f"{call}，{self_role}在呢。今天怎么样？",
         f"{call}，{self_role}在呢。想{self_role}啦？",
@@ -91,14 +92,26 @@ ELDER_BRIEF = P["elder_brief"]
 ELDER_BIRTH = P["elder_birth"]
 CHILD_NAME = P["child_name"]
 CHILD_NICK = P["child_nickname"]
-CHILD_ROLE = P.get("child_role") or "儿子"
+CHILD_ROLE = P.get("child_role") or "妈妈"
 ELDER_CITY = P["elder_city"]
 CHILD_CITY = P["child_city"]
 BOOK_TITLE = P["book_title"]
-ELDER_LABEL = P.get("elder_label") or "妈妈"
+ELDER_LABEL = P.get("elder_label") or "宝贝"
 ELDER_CALL = P.get("elder_call") or _default_elder_call(ELDER_LABEL)
 ELDER_FORMAL = P.get("elder_formal") or _default_elder_formal(ELDER_LABEL)
-ELDER_PRONOUN = P.get("elder_pronoun") or ("他" if any(c in ELDER_LABEL for c in "爸爷公伯叔舅") else "她")
+
+
+def _guess_elder_pronoun(label):
+    """按称呼猜孩子用「他」还是「她」。
+    先看女/男性的字，避免「孙女」被「孙」带成「他」；不确定时默认「她」，但建议在 family.json 显式填 elder_pronoun。"""
+    if any(c in label for c in "妈奶婆姑姨婶姐妹女"):
+        return "她"
+    if any(c in label for c in "爸爷公伯叔舅哥弟兄子男"):
+        return "他"
+    return "她"
+
+
+ELDER_PRONOUN = P.get("elder_pronoun") or _guess_elder_pronoun(ELDER_LABEL)
 ASR_CONTEXT = P["asr_context"]
 ASR_HOTWORDS = P["asr_hotwords"]
 TZ_HOURS = P["timezone_offset_hours"]
@@ -117,7 +130,7 @@ _PROMPT_TOKEN_RE = re.compile(r"妈妈|母亲|妈|她|儿子")
 
 def adapt_prompt(text):
     """把静态提示词模板里的默认称谓（妈妈/母亲/妈/她/儿子）单趟替换成当前家庭配置。
-    只用于静态模板，严禁套在老人的原话上。"""
+    只用于静态模板，严禁套在孩子的原话上。"""
     mapping = {
         "妈妈": ELDER_LABEL,
         "母亲": ELDER_FORMAL,

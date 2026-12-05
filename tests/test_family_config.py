@@ -63,6 +63,7 @@ def test_default_mom_and_son_backward_compatible():
         "elder_birth": "1950 年代",
         "child_name": "小明",
         "child_nickname": "明明",
+        "child_role": "儿子",
         "book_title": "妈，你慢慢说",
         "elder_label": "妈妈",
         "elder_pronoun": "她",
@@ -74,7 +75,110 @@ def test_default_mom_and_son_backward_compatible():
     assert family.PROACTIVE_GREETINGS == ["妈，你在吗？", "妈，在吗？"]
     assert family.LOW_BATTERY_TEXT == "妈，儿子这边快没电了，告诉大人帮我接上充电线，给我充充电吧。"
     assert family.FALLBACK_TEXT == "妈，儿子这边网络有点不好，你等一会儿再拍一下按钮找儿子。"
-    assert book.SUBTITLE == "关于王秀英的成长 · 小明儿子记录"
+    assert book.SUBTITLE == "关于王秀英的成长 · 儿子小明记录"
+
+
+def test_child_version_role_mapping():
+    """孩子成长版：elder_* 是孩子、child_role 是父母；静态提示词里的「妈妈」不能被换成孩子称呼。"""
+    family, live_context, deepseek_client, story, book, typo_book, phone_brain = _reload_with_family({
+        "elder_name": "豆豆",
+        "elder_brief": "五岁，幼儿园大班，活泼好动",
+        "elder_birth": "2021 年",
+        "child_name": "林晓",
+        "child_nickname": "晓晓",
+        "child_role": "妈妈",
+        "book_title": "豆豆长大啦",
+        "elder_label": "宝贝",
+        "elder_call": "豆豆",
+        "elder_pronoun": "他",
+    })
+    assert family.CHILD_ROLE == "妈妈"
+    assert family.ELDER_LABEL == "宝贝"
+    assert family.GREETINGS[0] == "豆豆，妈妈在呢。今天怎么样？"
+    assert family.LOW_BATTERY_TEXT.startswith("豆豆，妈妈这边")
+    assert family.FALLBACK_TEXT.startswith("豆豆，妈妈这边")
+    assert book.SUBTITLE == "关于豆豆的成长 · 妈妈林晓记录"
+
+    # book.CHAPTER_PROMPT 里的「妈妈」指 AI 家长，不能被 adapt_prompt 换成「宝贝」
+    chapter_prompt = family.adapt_prompt(book.CHAPTER_PROMPT).format(
+        elder_name="豆豆", elder_brief="五岁", elder_birth="2021 年", book_title="豆豆长大啦",
+        child="林晓", child_role=family.CHILD_ROLE, chapter="学校里的事", n_para=3, material="",
+    )
+    assert "像一个妈妈在翻着旧记录" in chapter_prompt
+    assert "像一个宝贝在翻着旧记录" not in chapter_prompt
+    assert '和妈妈"林晓"' in chapter_prompt
+
+    # 主动核实时，AI 应该自称妈妈，而不是「宝贝记着呢」
+    retell = story.retell_block({"chapter": "学校里的事", "retell": ["你今天跟小明一起玩了，对吧？"]}, turn=1)
+    assert "妈妈记着呢" in retell
+    assert "宝贝记着呢" not in retell
+
+    # 电话提示词同样不能把 AI 的自称换成孩子称呼
+    persona = phone_brain._persona()
+    assert "喂，妈妈在呢" in persona
+    assert "喂，宝贝在呢" not in persona
+
+    # 错字本判断里举例喊人，应该用 child_role，而不是孩子称呼
+    assert '比如喊"{child_role}"' in typo_book.JUDGE_PROMPT
+    assert '喊"妈妈"' not in typo_book.JUDGE_PROMPT
+
+
+def test_all_parent_child_role_combinations():
+    """AI 角色不写死为爸爸/妈妈，孩子也不写死为儿子/女儿：常见组合和非父母角色都要走通。"""
+    for role, label, pronoun in (
+        ("妈妈", "儿子", "他"), ("妈妈", "女儿", "她"),
+        ("爸爸", "儿子", "他"), ("爸爸", "女儿", "她"),
+        ("奶奶", "孙女", "她"), ("爷爷", "孙子", "他"),
+    ):
+        family, live_context, deepseek_client, story, book, typo_book, phone_brain = _reload_with_family({
+            "elder_name": "豆豆",
+            "elder_brief": "五岁，幼儿园大班",
+            "elder_birth": "2021 年",
+            "child_name": "林晓",
+            "child_nickname": "晓晓",
+            "child_role": role,
+            "book_title": "豆豆长大啦",
+            "elder_label": label,
+            "elder_call": "豆豆",
+            "elder_pronoun": pronoun,
+        })
+        tag = f"{role}/{label}/{pronoun}"
+        assert family.CHILD_ROLE == role, tag
+        assert family.ELDER_LABEL == label, tag
+        assert family.ELDER_PRONOUN == pronoun, tag
+        assert family.adapt_prompt("妈妈和儿子") == f"{label}和{role}", tag
+        assert family.GREETINGS[0] == f"豆豆，{role}在呢。今天怎么样？", tag
+        assert family.LOW_BATTERY_TEXT.startswith(f"豆豆，{role}这边"), tag
+        assert family.FALLBACK_TEXT.startswith(f"豆豆，{role}这边"), tag
+        assert book.SUBTITLE == f"关于豆豆的成长 · {role}林晓记录", tag
+
+        chapter_prompt = family.adapt_prompt(book.CHAPTER_PROMPT).format(
+            elder_name="豆豆", elder_brief="五岁", elder_birth="2021 年", book_title="豆豆长大啦",
+            child="林晓", child_role=role, chapter="学校里的事", n_para=3, material="",
+        )
+        assert f'和{role}"林晓"' in chapter_prompt, tag
+        assert f"像一个{role}在翻着旧记录" in chapter_prompt, tag
+
+        retell = story.retell_block({"chapter": "学校里的事", "retell": ["你今天跟小明一起玩了，对吧？"]}, turn=1)
+        assert f"{role}记着呢" in retell, tag
+
+        assert f"喂，{role}在呢" in phone_brain._persona(), tag
+
+        judge = family.adapt_prompt(typo_book.JUDGE_PROMPT).format(
+            elder_brief="五岁", child="林晓", child_role=role,
+            wrong="小名", right="晓明", note="一个人名", lines="",
+        )
+        assert f'比如喊"{role}"' in judge, tag
+
+
+def test_elder_pronoun_guess_covers_child_roles():
+    """不填 elder_pronoun 时，儿子/孙子/女儿/孙女等称呼也要猜对性别。"""
+    for label, expected in (
+        ("儿子", "他"), ("女儿", "她"), ("孙子", "他"), ("孙女", "她"),
+        ("男孩", "他"), ("女孩", "她"), ("爸爸", "他"), ("妈妈", "她"),
+    ):
+        family, *_ = _reload_with_family({"elder_label": label, "child_role": "妈妈"})
+        assert family.ELDER_PRONOUN == expected, (label, family.ELDER_PRONOUN)
 
 
 def test_dad_and_daughter_zero_leakage():
@@ -98,7 +202,7 @@ def test_dad_and_daughter_zero_leakage():
     assert family.PROACTIVE_GREETINGS == ["爸，你在吗？", "爸，在吗？"]
     assert "爸" in family.LOW_BATTERY_TEXT and "女儿" in family.LOW_BATTERY_TEXT
     assert "爸" in family.FALLBACK_TEXT and "女儿" in family.FALLBACK_TEXT
-    assert book.SUBTITLE == "关于李建国的成长 · 小红女儿记录"
+    assert book.SUBTITLE == "关于李建国的成长 · 女儿小红记录"
 
     # 离线测 live_context（含城市备注与日程块）与 typo_book.prompt_hint()
     orig_wl = live_context._weather_lines
@@ -192,6 +296,12 @@ def test_fallback_cache_invalidates_when_text_changes():
 if __name__ == "__main__":
     test_default_mom_and_son_backward_compatible()
     print("PASS default mom/son backward compatible")
+    test_child_version_role_mapping()
+    print("PASS child version role mapping")
+    test_all_parent_child_role_combinations()
+    print("PASS all parent/child role combinations")
+    test_elder_pronoun_guess_covers_child_roles()
+    print("PASS elder pronoun guess covers child roles")
     test_dad_and_daughter_zero_leakage()
     print("PASS dad/daughter zero leakage (incl. live_context & typo_book)")
     test_adapt_prompt_single_pass_no_double_replace()

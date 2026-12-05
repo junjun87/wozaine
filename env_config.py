@@ -15,7 +15,7 @@ ADMIN_FIELDS = [
     ("MINIMAX_API_KEY", "MiniMax API Key", True),
     ("MINIMAX_VOICE_ID", "当前使用的声音 ID", False),
     ("MINIMAX_TTS_MODEL", "MiniMax TTS 模型", False),
-    ("DASHSCOPE_API_KEY", "阿里云百炼 API Key（语音识别，主）", True),
+    ("DASHSCOPE_API_KEY", "阿里云百炼 API Key（语音识别备用）", True),
     ("TENCENT_SECRET_ID", "腾讯云 SecretId（语音识别，备用）", True),
     ("TENCENT_SECRET_KEY", "腾讯云 SecretKey（语音识别，备用）", True),
     ("COSYVOICE_VOICE_ID", "阿里 CosyVoice 复刻音色 ID（语音合成，备用）", False),

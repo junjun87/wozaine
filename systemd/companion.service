@@ -9,6 +9,7 @@ Wants=network-online.target
 Type=simple
 User=__APP_USER__
 Group=__APP_USER__
+UMask=0077
 WorkingDirectory=__APP_DIR__
 EnvironmentFile=__APP_DIR__/.env
 Environment=LISTEN_HOST=127.0.0.1

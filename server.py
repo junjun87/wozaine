@@ -260,8 +260,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200, {
                 "user": u, "role": role,
                 "name": load_users().get(u, {}).get("name", u),
-                "elder_label": getattr(family, "ELDER_LABEL", "妈妈"),
-                "elder_pronoun": getattr(family, "ELDER_PRONOUN", "她"),
+                "elder_label": getattr(family, "ELDER_LABEL", "宝贝"),
+                "elder_pronoun": getattr(family, "ELDER_PRONOUN", "他"),
                 "elder_name": getattr(family, "ELDER_NAME", ""),
                 "child_nickname": getattr(family, "CHILD_NICK", ""),
                 "book_title": getattr(family, "BOOK_TITLE", ""),

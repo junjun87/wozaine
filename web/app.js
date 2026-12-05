@@ -1,6 +1,6 @@
 // 我在呢 · 管理台
 // 体验原则（像手表表盘）：一眼可读、没事安静、有事清楚、主控件可感、电量和在线放在最前面。
-// 结构：基础工具 → 首页（表盘/告警/复杂功能/日报）→ 对讲 → 记录 → 故事 → 记忆/错字本 → 维护/测试对话 → 启动
+// 结构：基础工具 → 首页（表盘/告警/复杂功能/日报）→ 对讲 → 记录 → 成长 → 记忆/错字本 → 维护/测试对话 → 启动
 'use strict';
 
 // ---------- 基础 ----------
@@ -157,12 +157,13 @@ async function loadBalance(force) {
     const asr = balance.asr || { month: {}, today: {} };
     const n = (u, k) => (u[k] && u[k].n) || 0;
     const mins = (u, k) => Math.round(((u[k] && u[k].sec) || 0) / 60);
-    rows.push('<div class="kv"><span>阿里云（识别，主）</span><b>本月约 ¥' + (asr.month.aliyun_cost || 0).toFixed(2) + ' · <a href="' + esc(balance.aliyun.console) + '" target="_blank" rel="noopener noreferrer">余额去控制台看</a></b></div>');
+    rows.push('<div class="kv"><span>DeepSeek（识别，主）</span><b>本月约 ¥' + (asr.month.deepseek_cost || 0).toFixed(2) + ' · 与对话共用余额</b></div>');
+    rows.push('<div class="kv"><span>阿里云（识别，备用）</span><b>本月约 ¥' + (asr.month.aliyun_cost || 0).toFixed(2) + ' · <a href="' + esc(balance.aliyun.console) + '" target="_blank" rel="noopener noreferrer">余额去控制台看</a></b></div>');
     rows.push('<div class="kv"><span>腾讯云（识别，备用）</span><b class="' + (tc.total !== undefined && tc.total < 10 ? 'bad' : '') + '">' + (tc.total !== undefined ? '¥' + tc.total.toFixed(2) : esc(tc.error ? tc.error : '未配置')) + ' · <a href="' + esc(tc.console) + '" target="_blank" rel="noopener noreferrer">控制台</a></b></div>');
-    rows.push('<div class="kv"><span>识别 · 今天</span><b>阿里 ' + n(asr.today, 'aliyun') + ' 句 · 腾讯 ' + n(asr.today, 'tencent') + ' 句' + (n(asr.today, 'all_fail') ? ' · <span class="bad">都失败 ' + n(asr.today, 'all_fail') + ' 次</span>' : '') + '</b></div>');
-    rows.push('<div class="kv"><span>识别 · 本月</span><b>阿里 ' + n(asr.month, 'aliyun') + ' 句 / ' + mins(asr.month, 'aliyun') + ' 分钟 · 腾讯 ' + n(asr.month, 'tencent') + ' 句 / ' + mins(asr.month, 'tencent') + ' 分钟' + (n(asr.month, 'aliyun_fail') ? ' · 阿里失败 ' + n(asr.month, 'aliyun_fail') + ' 次' : '') + (n(asr.month, 'all_fail') ? ' · <span class="bad">都失败 ' + n(asr.month, 'all_fail') + ' 次</span>' : '') + '</b></div>');
-    if (n(asr.month, 'tts_cosyvoice') || n(asr.month, 'tts_all_fail')) rows.push('<div class="kv"><span>语音合成 · 本月</span><b>MiniMax 失败、改用阿里 CosyVoice ' + n(asr.month, 'tts_cosyvoice') + ' 句' + (n(asr.month, 'tts_all_fail') ? ' · <span class="bad">都失败 ' + n(asr.month, 'tts_all_fail') + ' 次</span>' : '') + '</b></div>');
-    rows.push('<div class="hint">阿里云按 ¥' + (asr.price_per_sec || 0.00022) + '/秒估算（百炼的 API Key 查不了账户余额）；腾讯云低于 ¥10、DeepSeek 低于 ¥20 标红。MiniMax 只能到控制台查看。查询时间 ' + esc(balance.checked_at) + '</div>');
+    rows.push('<div class="kv"><span>识别 · 今天</span><b>DeepSeek ' + n(asr.today, 'deepseek') + ' 句 · 阿里 ' + n(asr.today, 'aliyun') + ' 句 · 腾讯 ' + n(asr.today, 'tencent') + ' 句' + (n(asr.today, 'all_fail') ? ' · <span class="bad">都失败 ' + n(asr.today, 'all_fail') + ' 次</span>' : '') + '</b></div>');
+    rows.push('<div class="kv"><span>识别 · 本月</span><b>DeepSeek ' + n(asr.month, 'deepseek') + ' 句 / ' + mins(asr.month, 'deepseek') + ' 分钟 · 阿里 ' + n(asr.month, 'aliyun') + ' 句 / ' + mins(asr.month, 'aliyun') + ' 分钟 · 腾讯 ' + n(asr.month, 'tencent') + ' 句 / ' + mins(asr.month, 'tencent') + ' 分钟' + (n(asr.month, 'all_fail') ? ' · <span class="bad">都失败 ' + n(asr.month, 'all_fail') + ' 次</span>' : '') + '</b></div>');
+    if (n(asr.month, 'tts_cosyvoice') || n(asr.month, 'tts_deepseek') || n(asr.month, 'tts_all_fail')) rows.push('<div class="kv"><span>语音合成 · 本月</span><b>MiniMax 失败、CosyVoice ' + n(asr.month, 'tts_cosyvoice') + ' 句 · DeepSeek 预设音色 ' + n(asr.month, 'tts_deepseek') + ' 句' + (n(asr.month, 'tts_all_fail') ? ' · <span class="bad">都失败 ' + n(asr.month, 'tts_all_fail') + ' 次</span>' : '') + '</b></div>');
+    rows.push('<div class="hint">识别费用按 DeepSeek ¥' + (asr.deepseek_price_per_sec || 0.0001083) + '/秒、阿里云 ¥' + (asr.price_per_sec || 0.00022) + '/秒估算；腾讯云低于 ¥10、DeepSeek 低于 ¥20 标红。MiniMax 只能到控制台查看。查询时间 ' + esc(balance.checked_at) + '</div>');
     $('balanceBody').innerHTML = rows.join('');
   } catch (e) { $('balanceStatus').hidden = true; }
 }
@@ -551,7 +552,7 @@ $('genReport').addEventListener('click', async () => {
   finally { $('genReport').disabled = false; }
 });
 
-// ---------- 故事 ----------
+// ---------- 成长记录 ----------
 async function loadStory() {
   try {
     const s = await api('/api/story');
@@ -566,7 +567,7 @@ async function loadStory() {
     $('storyEntryCount').textContent = s.entries + ' 段';
     window._storyText = s.biography || '';
     const bio = $('storyBio'); bio.innerHTML = '';
-    if (!s.entry_list.length) bio.innerHTML = emptyState('还没有故事', 'AI 会在聊天里找合适的时机，慢慢问。');
+    if (!s.entry_list.length) bio.innerHTML = emptyState('还没有成长记录', 'AI 会在聊天里找合适的时机，慢慢问。');
     const byCh = {};
     s.entry_list.forEach((e) => { (byCh[e.chapter] = byCh[e.chapter] || []).push(e); });
     Object.keys(s.chapters).forEach((ch) => {
@@ -599,7 +600,7 @@ async function loadStory() {
     });
   } catch (e) { toast('读取失败：' + e.message, true); }
 }
-// 每段故事一个播放器：顺着原话一句句播，当前句反白；点句子从那句开始；暂停/继续；停止回到开头
+// 每段成长记录一个播放器：顺着原话一句句播，当前句反白；点句子从那句开始；暂停/继续；停止回到开头
 let _storyPlayer = null;
 function setupStoryPlayer(card, e) {
   const spans = Array.from(card.querySelectorAll('.sq'));

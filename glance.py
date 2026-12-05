@@ -10,7 +10,7 @@
 """
 import time
 
-# 告警分两类：和老人那台设备直接相关的（家人也该知道），和服务、账户相关的（只给管理员）
+# 告警分两类：和孩子那台设备直接相关的（家人也该知道），和服务、账户相关的（只给管理员）
 DEVICE_ALERT_KEYS = {"device_battery"}
 ALERT_WINDOW = 24 * 3600          # 首页只提最近一天的事，旧的不再吵
 
@@ -33,7 +33,7 @@ def _elder_device(devices, elder_id):
 
 def build(status, role, elder_id="", monitor_state=None, now=None):
     """status：桥接 /xiaozhi/ota/status 的返回（可能是 {"error": ...}）。
-    role：admin / family。elder_id：老人那台设备的 MAC（小写，可空）。
+    role：admin / family。elder_id：孩子那台设备的 MAC（小写，可空）。
     monitor_state：device_monitor.py 存的状态（桥接重启后 last_seen 会丢，用它兜底）。"""
     now = now or time.time()
     elder_id = (elder_id or "").lower()
@@ -50,7 +50,7 @@ def build(status, role, elder_id="", monitor_state=None, now=None):
     fields = _DEVICE_FIELDS_ADMIN if admin else _DEVICE_FIELDS_FAMILY
     elder = _elder_device(devices, elder_id)
     ordered = ([elder] if elder else []) + [d for d in devices if d is not elder]
-    # 家人只看老人那台；管理员看全部（老人那台排第一）
+    # 家人只看孩子那台；管理员看全部（孩子那台排第一）
     out["devices"] = [_pick(d, fields) for d in (ordered if admin else ([elder] if elder else []))]
     out["online"] = elder is not None
 

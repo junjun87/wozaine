@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """（可选）把孩子的日历同步成 data/schedule.json，AI 每轮对话都会带着它（见 live_context.schedule_block），
-妈妈问"你最近忙什么""哪天回来"时就能照实说，不编行程。
+孩子问"你最近忙什么""哪天回来"时就能照实说，不编行程。
 
 用法：在 .env 里设 SCHEDULE_ICS_URL=<日历的 iCal/ICS 订阅地址>（飞书、钉钉、Google、Outlook、iCloud 日历都能导出
 这种"私密订阅链接"），然后启用 systemd/schedule-sync.timer（每小时一次），或手动跑：

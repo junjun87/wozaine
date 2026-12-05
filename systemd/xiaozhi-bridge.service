@@ -13,6 +13,7 @@ WatchdogSec=90
 MemoryMax=2G
 User=__APP_USER__
 Group=__APP_USER__
+UMask=0077
 WorkingDirectory=__APP_DIR__
 EnvironmentFile=__APP_DIR__/.env
 Environment=XIAOZHI_OTA_HOST=127.0.0.1

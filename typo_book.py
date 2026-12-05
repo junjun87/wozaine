@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""错字本：孩子（妈妈）的话被语音识别听错的词，确认一次，以后和以前的内容都按它纠正。
+"""错字本：孩子的话被语音识别听错的词，确认一次，以后和以前的内容都按它纠正。
 孩子口齿还在发育，老师、同学、动画片人物的名字常被听错，这里用来统一纠正。
 
 规矩：
@@ -432,7 +432,7 @@ def _fix_derived(text):
 
 # ---------------- 回改历史 ----------------
 def apply_history(st):
-    """对话记录：妈妈的每句话按当前词表重算。返回改动句数。"""
+    """对话记录：孩子的每句话按当前词表重算。返回改动句数。"""
     import memory_store
     changed = 0
 
@@ -591,7 +591,7 @@ JUDGE_PROMPT = """妈妈（{elder_brief}）在和儿子{child}的 AI 替身聊�
 下面每一处都给了两种读法：A 是识别出来的「{wrong}」，B 是换成「{right}」。请判断她当时说的是哪个。
 - 默认选 A。只有 B 明显更通顺、A 在这里讲不通的时候，才选 B。
 - 「{wrong}」本身意思讲得通（比如真在说吃的、真在问是谁、真在说睡觉），选 A。
-- 妈妈常单独喊一声家里人的名字（比如喊"妈妈"、老师或同学的名字）；「{wrong}」孤零零地出现在句首、句尾或逗号之间、和前后文接不上，又正好像在喊人或说那个名字时，选 B。
+- 孩子常单独喊一声家里人的名字（比如喊"{child_role}"、老师或同学的名字）；「{wrong}」孤零零地出现在句首、句尾或逗号之间、和前后文接不上，又正好像在喊人或说那个名字时，选 B。
 
 严格只输出 JSON：{{"B": ["编号", ...]}}，只列选 B 的编号；都选 A 就输出 {{"B": []}}。
 
@@ -614,8 +614,8 @@ def _judge_batch(term, variant, batch, model=None):
             lines.append(f"{n}. A：{ctx_a}\n   B：{ctx_b}")
             ids[str(n)] = (k, s)
     prompt = family.adapt_prompt(JUDGE_PROMPT).format(
-        elder_brief=family.ELDER_BRIEF, child=family.CHILD_NAME, wrong=variant,
-        right=term["right"], note=term.get("note") or "一个人名",
+        elder_brief=family.ELDER_BRIEF, child=family.CHILD_NAME, child_role=family.CHILD_ROLE,
+        wrong=variant, right=term["right"], note=term.get("note") or "一个人名",
                                  lines="\n".join(lines))
     raw = deepseek_client._chat([{"role": "user", "content": prompt}], temperature=0.0,
                                 model=model or JUDGE_MODEL, timeout=600).strip()
